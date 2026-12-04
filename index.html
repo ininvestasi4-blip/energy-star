@@ -158,7 +158,17 @@
           }else{
             const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await applyUser(data.user);say(authMessage,'Berhasil masuk.',true);
           }
-        }catch{say(authMessage,authMode==='login'?'Tidak bisa masuk. Periksa email dan kata sandi.':'Akun belum berhasil dibuat. Periksa email dan pengaturan Auth.')}finally{authSubmit.disabled=false}
+        }catch(error){
+          const code=String(error?.code||''),detail=String(error?.message||'');let message;
+          if(authMode==='login')message='Tidak bisa masuk. Periksa email dan kata sandi.';
+          else if(code==='user_already_exists'||code==='email_exists')message='Email ini sudah terdaftar. Pilih Masuk.';
+          else if(code==='weak_password')message='Kata sandi belum cukup kuat. Gunakan sedikitnya 8 karakter.';
+          else if(code==='redirect_to_not_allowed')message='Alamat konfirmasi belum diizinkan. Muat ulang website lalu coba lagi.';
+          else if(/rate.?limit|too many requests/i.test(detail))message='Pendaftaran terlalu sering dicoba. Tunggu sebentar lalu coba lagi.';
+          else if(/database error saving new user/i.test(detail))message='Database menolak membuat profil anggota. Setup profil perlu diperiksa.';
+          else message='Pendaftaran gagal: '+(detail||'periksa email, kata sandi, dan pengaturan email Supabase.');
+          say(authMessage,message);
+        }finally{authSubmit.disabled=false}
       });
       document.getElementById('auth-logout').addEventListener('click',async()=>{if(db)await db.auth.signOut();resetPrivateView();say(authMessage,'Kamu sudah keluar.',true)});
       document.getElementById('mining-entry-form').addEventListener('submit',async event=>{
