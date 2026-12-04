@@ -58,12 +58,12 @@
       <div class="process"><article class="step"><b>01 · Tentukan kebutuhan</b><p>Jelaskan tujuan, lingkup pekerjaan, dan bahan yang tersedia.</p></article><article class="step"><b>02 · Susun rencana</b><p>Sepakati keluaran, jadwal, dan cara berkomunikasi sebelum mulai.</p></article><article class="step"><b>03 · Tinjau hasil</b><p>Periksa hasil bersama dan catat penyesuaian yang diperlukan.</p></article></div>
     </section>
     <section class="wrap section gated-content" id="catatan-mining" hidden>
-      <div class="section-head"><div><div class="kicker">Pengelolaan mining</div><h2>Pemasukan, pengeluaran, dan selisih.</h2></div><p>Catat transaksi serta keterangan singkat agar pergerakan dana mudah ditinjau.</p></div>
+      <div class="section-head"><div><div class="kicker" id="ledger-kicker">Pengelolaan mining</div><h2 id="ledger-heading">Pemasukan, pengeluaran, dan selisih.</h2></div><p id="ledger-description">Catat transaksi serta keterangan singkat agar pergerakan dana mudah ditinjau.</p></div>
       <p class="cash-note" id="ledger-access-message">Masuk terlebih dahulu untuk melihat catatan mining.</p>
       <div class="cashflow" id="ledger-panel" hidden>
         <p class="cash-note" id="ledger-scope">Catatan tersimpan di database.</p>
         <div class="totals" aria-live="polite"><article class="total-card"><span>Total pemasukan</span><strong id="sum-income">Rp0</strong></article><article class="total-card"><span>Total pengeluaran</span><strong id="sum-expense">Rp0</strong></article><article class="total-card balance"><span>Selisih</span><strong id="sum-balance">Rp0</strong></article></div>
-        <form class="entry-form" id="mining-entry-form">
+        <form class="entry-form" id="mining-entry-form" hidden>
           <div class="entry-field member-field" id="entry-member-field" hidden><label for="entry-member">Catat untuk anggota</label><select id="entry-member"></select></div>
           <div class="entry-field"><label for="entry-date">Tanggal</label><input id="entry-date" type="date" required></div>
           <div class="entry-field"><label for="entry-type">Jenis catatan</label><select id="entry-type"><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select></div>
@@ -121,15 +121,15 @@
         let income=0n,expense=0n;for(const item of data){if(item.entry_type==='income')income+=BigInt(item.amount);else expense+=BigInt(item.amount)}
         document.getElementById('sum-income').textContent=money.format(income);document.getElementById('sum-expense').textContent=money.format(expense);document.getElementById('sum-balance').textContent=money.format(income-expense);
         const list=document.getElementById('entry-list');list.replaceChildren();
-        if(!data.length){const empty=document.createElement('div');empty.className='entry-empty';empty.textContent='Belum ada catatan. Tambahkan pemasukan atau pengeluaran pertama.';list.append(empty);return}
+        if(!data.length){const empty=document.createElement('div');empty.className='entry-empty';empty.textContent=currentProfile.role==='admin'?'Belum ada catatan. Tambahkan pemasukan atau pengeluaran pertama.':'Belum ada catatan untuk akunmu.';list.append(empty);return}
         for(const item of data){
           const row=document.createElement('article');row.className='entry-row';const main=document.createElement('div');main.className='entry-main';
           const title=document.createElement('strong');title.textContent=item.note|| (item.entry_type==='income'?'Pemasukan mining':'Pengeluaran mining');
           const profile=Array.isArray(item.mining_profiles)?item.mining_profiles[0]:item.mining_profiles;
           const detail=document.createElement('span');detail.textContent=item.entry_date+' · '+(item.entry_type==='income'?'Pemasukan':'Pengeluaran')+(currentProfile.role==='admin'&&profile?.email?' · '+profile.email:'');main.append(title,detail);
           const amount=document.createElement('div');amount.className='entry-amount '+(item.entry_type==='income'?'income':'expense');amount.textContent=(item.entry_type==='income'?'+':'−')+' '+money.format(BigInt(item.amount));
-          const remove=document.createElement('button');remove.className='entry-delete';remove.type='button';remove.textContent='Hapus';remove.setAttribute('aria-label','Hapus catatan');remove.addEventListener('click',async()=>{if(!window.confirm('Hapus catatan ini?'))return;const {error:deleteError}=await db.from('mining_entries').delete().eq('id',item.id);if(deleteError){say(authMessage,'Catatan belum bisa dihapus.',false);return}say(authMessage,'Catatan dihapus.',true);await loadEntries()});
-          row.append(main,amount,remove);list.append(row);
+          if(currentProfile.role==='admin'){const remove=document.createElement('button');remove.className='entry-delete';remove.type='button';remove.textContent='Hapus';remove.setAttribute('aria-label','Hapus catatan');remove.addEventListener('click',async()=>{if(!window.confirm('Hapus catatan ini?'))return;const {error:deleteError}=await db.from('mining_entries').delete().eq('id',item.id);if(deleteError){say(authMessage,'Catatan belum bisa dihapus.',false);return}say(authMessage,'Catatan dihapus.',true);await loadEntries()});row.append(remove)}
+          row.append(main,amount);list.append(row);
         }
       }
       async function applyUser(user){
@@ -139,7 +139,7 @@
         const {data,error}=await db.from('mining_profiles').select('user_id,email,full_name,role').eq('user_id',user.id).maybeSingle();
         if(error||!data){currentProfile=null;ledgerPanel.hidden=true;accessMessage.hidden=false;accessMessage.textContent='Profil akun belum siap. Pastikan setup database sudah dijalankan.';return}
         currentProfile=data;document.querySelectorAll('.gated-content').forEach(el=>el.hidden=false);document.getElementById('main-nav').hidden=false;document.getElementById('signed-in').hidden=false;document.getElementById('signed-in-label').textContent=(data.full_name||data.email)+' · '+(data.role==='admin'?'Admin':'Anggota');
-        ledgerPanel.hidden=false;accessMessage.hidden=true;document.getElementById('ledger-scope').textContent=data.role==='admin'?'Admin melihat catatan semua anggota.':'Kamu melihat catatan akunmu sendiri.';
+        ledgerPanel.hidden=false;accessMessage.hidden=true;const isAdmin=data.role==='admin';document.getElementById('ledger-scope').textContent=isAdmin?'Admin melihat dan mengelola catatan semua anggota.':'Kamu hanya dapat melihat catatan akunmu sendiri. Pengelolaan keuangan dilakukan admin.';document.getElementById('ledger-kicker').textContent=isAdmin?'Panel admin':'Panel anggota';document.getElementById('ledger-heading').textContent=isAdmin?'Kelola keuangan mining.':'Ringkasan akun mining.';document.getElementById('ledger-description').textContent=isAdmin?'Catat, tinjau, dan hapus pemasukan atau pengeluaran anggota.':'Lihat ringkasan dan catatan milik akunmu. Hubungi admin untuk koreksi catatan.';document.getElementById('mining-entry-form').hidden=!isAdmin;
         document.getElementById('entry-member-field').hidden=data.role!=='admin';document.getElementById('admin-members').hidden=data.role!=='admin';
         if(data.role==='admin'){try{await loadProfiles()}catch{say(authMessage,'Daftar anggota belum bisa dimuat.',false)}}
         await loadEntries();
@@ -172,7 +172,7 @@
       });
       document.getElementById('auth-logout').addEventListener('click',async()=>{if(db)await db.auth.signOut();resetPrivateView();say(authMessage,'Kamu sudah keluar.',true)});
       document.getElementById('mining-entry-form').addEventListener('submit',async event=>{
-        event.preventDefault();const amount=Number(amountInput.value);if(!Number.isSafeInteger(amount)||amount<=0){say(document.getElementById('entry-message'),'Masukkan jumlah Rupiah berupa angka bulat lebih dari 0.');return}
+        event.preventDefault();if(currentProfile?.role!=='admin'){say(document.getElementById('entry-message'),'Hanya admin yang dapat mengubah catatan keuangan.');return}const amount=Number(amountInput.value);if(!Number.isSafeInteger(amount)||amount<=0){say(document.getElementById('entry-message'),'Masukkan jumlah Rupiah berupa angka bulat lebih dari 0.');return}
         const memberId=currentProfile.role==='admin'?document.getElementById('entry-member').value:currentUser.id;
         const {error}=await db.from('mining_entries').insert({member_id:memberId,entry_date:dateInput.value,entry_type:typeInput.value,amount,note:noteInput.value.trim()});
         if(error){say(document.getElementById('entry-message'),'Catatan belum berhasil disimpan. Periksa koneksi dan izin akses.');return}
