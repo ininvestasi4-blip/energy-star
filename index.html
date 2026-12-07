@@ -93,6 +93,14 @@
       <div class="section-head"><div><div class="kicker">Kolaborasi</div><h2>Alur kerja yang sederhana.</h2></div><p>Setiap pekerjaan dimulai dengan kebutuhan proyek yang jelas dan ruang untuk meninjau hasilnya.</p></div>
       <div class="process"><article class="step"><b>01 · Tentukan kebutuhan</b><p>Jelaskan tujuan, lingkup pekerjaan, dan bahan yang tersedia.</p></article><article class="step"><b>02 · Susun rencana</b><p>Sepakati keluaran, jadwal, dan cara berkomunikasi sebelum mulai.</p></article><article class="step"><b>03 · Tinjau hasil</b><p>Periksa hasil bersama dan catat penyesuaian yang diperlukan.</p></article></div>
     </section>
+
+    <section class="wrap section gated-content" id="data-sistem-k" hidden>
+      <div class="section-head"><div><div class="kicker">Data utama</div><h2>Data Sistem K.</h2></div><p>Data dibaca langsung dari tabel system_k_submissions. Hak akses anggota dan admin tetap mengikuti kebijakan RLS Supabase.</p></div>
+      <div class="cashflow">
+        <p class="cash-note" id="system-k-message">Memuat data Sistem K...</p>
+        <div class="entry-list" id="system-k-list" aria-live="polite"></div>
+      </div>
+    </section>
     <section class="wrap section gated-content" id="catatan-mining" hidden>
       <div class="section-head"><div><div class="kicker" id="ledger-kicker">Pengelolaan mining</div><h2 id="ledger-heading">Pemasukan, pengeluaran, dan selisih.</h2></div><p id="ledger-description">Catat transaksi serta keterangan singkat agar pergerakan dana mudah ditinjau.</p></div>
       <p class="cash-note" id="ledger-access-message">Masuk terlebih dahulu untuk melihat catatan mining.</p>
@@ -205,6 +213,24 @@
             for(const [choice,label] of [[true,'Pilih'],[false,'Tidak']]){const button=document.createElement('button');button.type='button';button.textContent=label;button.setAttribute('aria-pressed',String(tally.mine===choice));button.disabled=Boolean(interestError);button.addEventListener('click',async()=>{choices.querySelectorAll('button').forEach(item=>item.disabled=true);const {error:choiceError}=await db.from('mining_catalog_interest').upsert({product_id:product.id,member_id:currentUser.id,choice},{onConflict:'product_id,member_id'});if(choiceError){choices.querySelectorAll('button').forEach(item=>item.disabled=false);say(message,'Pilihan minat belum tersimpan. Pastikan setup polling sudah dijalankan.');return}await loadCatalog();say(message,'Tanggapan tersimpan. Ini hanya polling minat, bukan pesanan.',true)});choices.append(button)}body.append(choices);
           }
           card.append(body);list.append(card);
+        }
+      }
+
+      async function loadSystemK(){
+        const list=document.getElementById('system-k-list'),message=document.getElementById('system-k-message');
+        list.replaceChildren();say(message,'Memuat data Sistem K...');
+        const {data,error}=await db.from('system_k_submissions').select('id,submission_time,nominal,routine_time,status,created_at').order('created_at',{ascending:false}).limit(100);
+        if(error){say(message,'Data Sistem K belum dapat dibaca. Periksa nama tabel, Data API, dan kebijakan SELECT RLS.');const empty=document.createElement('div');empty.className='entry-empty';empty.textContent='Data belum tersedia.';list.append(empty);return}
+        const rows=data||[];
+        if(!rows.length){say(message,'Belum ada data pada system_k_submissions.');const empty=document.createElement('div');empty.className='entry-empty';empty.textContent='Belum ada pengajuan atau catatan Sistem K.';list.append(empty);return}
+        say(message,'Menampilkan '+rows.length+' data terbaru. Tampilan ini hanya membaca data; tidak mengubah isi database.',true);
+        for(const item of rows){
+          const row=document.createElement('article');row.className='entry-row';
+          const main=document.createElement('div');main.className='entry-main';
+          const title=document.createElement('strong');title.textContent='Nominal: '+(item.nominal===null||item.nominal===undefined?'—':String(item.nominal));
+          const detail=document.createElement('span');detail.textContent=[item.submission_time?'Waktu kirim: '+item.submission_time:'',item.routine_time?'Waktu rutinitas: '+item.routine_time:'',item.created_at?'Tercatat: '+new Date(item.created_at).toLocaleString('id-ID'):'' ].filter(Boolean).join(' · ');
+          main.append(title,detail);row.append(main);
+          const status=document.createElement('span');status.className='withdrawal-status';status.textContent=item.status||'Tanpa status';row.append(status);list.append(row);
         }
       }
       async function loadEntries(){
