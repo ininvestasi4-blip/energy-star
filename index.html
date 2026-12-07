@@ -21,11 +21,15 @@
     @media(max-width:760px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:520px){.catalog-grid{grid-template-columns:1fr}}
   </style>
+  <style>
+    .tab-off{display:none!important}.nav a[data-tab-link]{padding:8px 0;border-bottom:2px solid transparent}.nav a[data-tab-link].active{color:var(--green);border-bottom-color:var(--green)}
+    @media(max-width:760px){.nav a[data-tab-link]{padding:6px 0}}
+  </style>
 </head>
 <body>
   <header class="wrap top">
     <a class="brand" href="#home"><img class="mark" src="energy-star-mining-wa.png" alt="" aria-hidden="true"><span>Energy Star<small>FREELANCE · ENERGY · MINING</small></span></a>
-    <nav class="nav" aria-label="Menu utama" id="main-nav" hidden><a href="#layanan">Bidang kerja</a><a href="#akses">Anggota/Admin</a><a href="#catatan-mining">Catatan mining</a><a href="#katalog-produk">Katalog produk</a><a href="#proses">Cara kerja</a><a href="#tentang">Tentang</a></nav>
+    <nav class="nav" aria-label="Menu utama" id="main-nav" hidden><a href="#kerja" data-tab-link="kerja">Bidang &amp; cara kerja</a><a href="#mining" data-tab-link="mining">Catatan mining</a><a href="#katalog" data-tab-link="katalog">Katalog produk</a></nav>
   </header>
   <main>
     <section class="wrap section" id="akses">
@@ -46,11 +50,11 @@
         <div class="auth-message" id="auth-message" role="status"></div>
       </div>
     </section>
-    <section class="wrap hero gated-content" id="home" hidden>
+    <section class="wrap hero gated-content" id="home" data-tab="kerja" hidden>
       <div><div class="eyebrow"><span class="dot"></span> Freelance Energy Star Mining</div><h1>Kolaborasi untuk<br><span>energi & mining.</span></h1><p>Halaman profil untuk memperkenalkan proyek, bidang kerja freelance, dan kolaborasi di sektor energi serta pertambangan.</p><div class="actions"><a class="btn primary" href="#layanan">Jelajahi bidang kerja <span aria-hidden="true">→</span></a><a class="btn" href="#tentang">Tentang proyek</a></div></div>
       <div class="visual" aria-label="Ilustrasi energi"><div class="orb">K</div><div class="visual-label">Energy Star · Mining</div></div>
     </section>
-    <section class="wrap section gated-content" id="layanan" hidden>
+    <section class="wrap section gated-content" id="layanan" data-tab="kerja" hidden>
       <div class="section-head"><div><div class="kicker">Bidang kerja</div><h2>Freelance yang terarah.</h2></div><p>Ruang untuk menampilkan kemampuan, jenis tugas, dan proyek yang berkaitan dengan energi dan pertambangan.</p></div>
       <div class="cards">
         <article class="card"><div class="icon" aria-hidden="true">01</div><h3>Riset & ringkasan</h3><p>Menyusun ringkasan informasi dan bahan bacaan seputar energi serta pertambangan.</p></article>
@@ -58,11 +62,11 @@
         <article class="card"><div class="icon" aria-hidden="true">03</div><h3>Konten & visual</h3><p>Membantu menyiapkan materi visual dan konten informatif untuk kebutuhan proyek.</p></article>
       </div>
     </section>
-    <section class="wrap section gated-content" id="proses" hidden>
+    <section class="wrap section gated-content" id="proses" data-tab="kerja" hidden>
       <div class="section-head"><div><div class="kicker">Kolaborasi</div><h2>Alur kerja yang sederhana.</h2></div><p>Setiap pekerjaan dimulai dengan kebutuhan proyek yang jelas dan ruang untuk meninjau hasilnya.</p></div>
       <div class="process"><article class="step"><b>01 · Tentukan kebutuhan</b><p>Jelaskan tujuan, lingkup pekerjaan, dan bahan yang tersedia.</p></article><article class="step"><b>02 · Susun rencana</b><p>Sepakati keluaran, jadwal, dan cara berkomunikasi sebelum mulai.</p></article><article class="step"><b>03 · Tinjau hasil</b><p>Periksa hasil bersama dan catat penyesuaian yang diperlukan.</p></article></div>
     </section>
-    <section class="wrap section gated-content" id="catatan-mining" hidden>
+    <section class="wrap section gated-content" id="catatan-mining" data-tab="mining" hidden>
       <div class="section-head"><div><div class="kicker" id="ledger-kicker">Pengelolaan mining</div><h2 id="ledger-heading">Pemasukan, pengeluaran, dan selisih.</h2></div><p id="ledger-description">Catat transaksi serta keterangan singkat agar pergerakan dana mudah ditinjau.</p></div>
       <p class="cash-note" id="ledger-access-message">Masuk terlebih dahulu untuk melihat catatan mining.</p>
       <div class="cashflow" id="ledger-panel" hidden>
@@ -92,7 +96,7 @@
         <div class="admin-members" id="admin-members" hidden><h3>Kelola peran anggota</h3><div class="member-list" id="member-list"></div></div>
       </div>
     </section>
-    <section class="wrap section gated-content" id="katalog-produk" hidden>
+    <section class="wrap section gated-content" id="katalog-produk" data-tab="katalog" hidden>
       <div class="section-head"><div><div class="kicker">Katalog informasi</div><h2>Produk dan komoditas.</h2></div><p>Admin mengelola informasi produk. Anggota dapat melihat foto, harga, dan stok, lalu memberi tanggapan minat. Tombol minat bukan pesanan atau pembayaran.</p></div>
       <div class="cashflow catalog-panel">
         <p class="cash-note" id="catalog-message">Informasi katalog dimuat dari database.</p>
@@ -111,7 +115,7 @@
         <div class="catalog-grid" id="catalog-list" aria-live="polite"></div>
       </div>
     </section>
-    <section class="wrap section gated-content" id="tentang" hidden>
+    <section class="wrap section gated-content" id="tentang" data-tab="kerja" hidden>
       <div class="about"><div><div class="kicker">Tentang</div><h2>Energy Star Mining</h2></div><p>Energy Star Mining adalah identitas proyek freelance untuk bidang energi dan pertambangan. Halaman ini menjadi tempat memperkenalkan fokus kerja dan membuka ruang kolaborasi. Portofolio serta detail kontak dapat ditambahkan sesuai informasi yang ingin ditampilkan.</p></div>
     </section>
   </main>
@@ -299,6 +303,30 @@
         dbMessage.textContent='Supabase belum dihubungkan. Siapkan URL proyek, publishable key, dan jalankan file setup SQL.';
         authForm.querySelectorAll('input,button').forEach(control=>control.disabled=true);authToggle.disabled=true;
       }
+    })();
+  </script>
+  <script>
+    (()=>{
+      const tabs=['kerja','mining','katalog'],secs=[...document.querySelectorAll('[data-tab]')],links=[...document.querySelectorAll('[data-tab-link]')];
+      const idToTab={};secs.forEach(el=>idToTab[el.id]=el.dataset.tab);
+      function show(tab){
+        if(!tabs.includes(tab))tab='kerja';
+        secs.forEach(el=>el.classList.toggle('tab-off',el.dataset.tab!==tab));
+        links.forEach(a=>{const on=a.dataset.tabLink===tab;a.classList.toggle('active',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+        return tab;
+      }
+      function fromHash(){
+        const h=decodeURIComponent(location.hash.slice(1));
+        show(tabs.includes(h)?h:(idToTab[h]||'kerja'));
+      }
+      links.forEach(a=>a.addEventListener('click',e=>{
+        e.preventDefault();
+        show(a.dataset.tabLink);
+        try{history.replaceState(null,'','#'+a.dataset.tabLink)}catch(_){}
+        window.scrollTo({top:0,behavior:'smooth'});
+      }));
+      window.addEventListener('hashchange',fromHash);
+      fromHash();
     })();
   </script>
 </body>
