@@ -24,12 +24,16 @@
   <style>
     .tab-off{display:none!important}.nav a[data-tab-link]{padding:8px 0;border-bottom:2px solid transparent}.nav a[data-tab-link].active{color:var(--green);border-bottom-color:var(--green)}
     @media(max-width:760px){.nav a[data-tab-link]{padding:6px 0}}
+    .admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.admin-links{display:flex;gap:10px;flex-wrap:wrap}.admin-block{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}.admin-block .section-head{margin-bottom:14px}.admin-block h3{font-size:15px;margin:0}.admin-block select{padding:8px;border:1px solid var(--line);border-radius:9px;background:#0b1511;color:var(--text);font:inherit;font-size:12px}.admin-slot .withdrawal-panel{margin:0;padding:0;border:0}.admin-slot .withdrawal-panel>.section-head{display:none}.member-list .member-row{grid-template-columns:minmax(0,1fr) auto auto auto}.member-balance{font-size:12px;font-weight:800;color:var(--green);white-space:nowrap}
+        .chat-shell{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;padding:18px}.chat-shell.solo{grid-template-columns:1fr}.chat-people{display:grid;gap:8px;align-content:start;max-height:460px;overflow:auto}.chat-person{text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#101a14;color:var(--text);font:inherit;cursor:pointer}.chat-person[aria-current=true]{border-color:var(--green)}.chat-person strong{display:block;font-size:13px}.chat-person span{display:block;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat-person.unread strong:after{content:" •";color:var(--green)}.chat-title{font-size:14px;font-weight:750;margin-bottom:10px}.chat-log{height:380px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#0b1511}.chat-bubble{max-width:78%;padding:9px 12px;border-radius:14px;background:#19271e;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.chat-bubble.mine{align-self:flex-end;background:var(--green);color:#122018}.chat-bubble time{display:block;margin-top:3px;font-size:10px;opacity:.65}.chat-form{display:flex;gap:10px;margin-top:10px;align-items:flex-end}.chat-form textarea{flex:1;min-height:44px;max-height:120px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#0b1511;color:var(--text);font:inherit;resize:vertical}.chat-form[hidden]{display:none!important}
+    @media(max-width:760px){.chat-shell{grid-template-columns:1fr}.chat-people{grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);overflow-x:auto;max-height:none}.chat-bubble{max-width:90%}}
+    @media(max-width:650px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.member-list .member-row{grid-template-columns:minmax(0,1fr) auto}.member-list .member-row .member-balance{text-align:right}.member-list .member-row button{grid-column:auto}}
   </style>
 </head>
 <body>
   <header class="wrap top">
     <a class="brand" href="#home"><img class="mark" src="energy-star-mining-wa.png" alt="" aria-hidden="true"><span>Energy Star<small>FREELANCE · ENERGY · MINING</small></span></a>
-    <nav class="nav" aria-label="Menu utama" id="main-nav" hidden><a href="#kerja" data-tab-link="kerja">Bidang &amp; cara kerja</a><a href="#mining" data-tab-link="mining">Catatan mining</a><a href="#katalog" data-tab-link="katalog">Katalog produk</a></nav>
+    <nav class="nav" aria-label="Menu utama" id="main-nav" hidden><a href="#kerja" data-tab-link="kerja">Bidang &amp; cara kerja</a><a href="#mining" data-tab-link="mining">Catatan mining</a><a href="#katalog" data-tab-link="katalog">Katalog produk</a><a href="#obrolan" data-tab-link="obrolan">Obrolan</a><a href="#admin" data-tab-link="admin" class="admin-only" hidden>Admin</a></nav>
   </header>
   <main>
     <section class="wrap section" id="akses">
@@ -93,7 +97,7 @@
           </form>
           <div class="withdrawal-list" id="withdrawal-list" aria-live="polite"></div>
         </div>
-        <div class="admin-members" id="admin-members" hidden><h3>Kelola peran anggota</h3><div class="member-list" id="member-list"></div></div>
+        <div id="withdrawal-home" hidden></div>
       </div>
     </section>
     <section class="wrap section gated-content" id="katalog-produk" data-tab="katalog" hidden>
@@ -115,6 +119,24 @@
         <div class="catalog-grid" id="catalog-list" aria-live="polite"></div>
       </div>
     </section>
+    <section class="wrap section gated-content" id="obrolan" data-tab="obrolan" hidden>
+      <div class="section-head"><div><div class="kicker" id="chat-kicker">Obrolan pribadi</div><h2 id="chat-heading">Hubungi admin.</h2></div><p id="chat-description">Percakapan ini hanya terlihat oleh kamu dan admin. Jangan kirim kata sandi atau nomor rekening di sini.</p></div>
+      <div class="cashflow chat-shell solo">
+        <div class="chat-people" id="chat-people" hidden></div>
+        <div class="chat-room"><div class="chat-title" id="chat-title"></div><div class="chat-log" id="chat-log" aria-live="polite"></div>
+          <form class="chat-form" id="chat-form"><textarea id="chat-input" maxlength="1000" placeholder="Tulis pesan (Ctrl+Enter untuk kirim)" aria-label="Pesan" required></textarea><button class="btn primary" id="chat-send" type="submit">Kirim</button></form>
+          <div class="entry-message" id="chat-message" role="status"></div></div>
+      </div>
+    </section>
+    <section class="wrap section admin-only" id="layanan-admin" data-tab="admin" hidden>
+      <div class="section-head"><div><div class="kicker">Layanan admin</div><h2>Kelola anggota dan pencairan.</h2></div><p>Hanya tampil untuk akun admin. Perubahan peran dan status pencairan langsung tersimpan di database.</p></div>
+      <div class="cashflow">
+        <div class="admin-stats" aria-live="polite"><article class="total-card"><span>Anggota</span><strong id="stat-members">–</strong></article><article class="total-card"><span>Pencairan menunggu</span><strong id="stat-pending">–</strong></article><article class="total-card balance"><span>Disetujui, belum dibayar</span><strong id="stat-approved">–</strong></article><article class="total-card"><span>Produk tampil</span><strong id="stat-products">–</strong></article></div>
+        <div class="admin-links"><a class="btn" href="#mining">Catat transaksi</a><a class="btn" href="#katalog">Kelola katalog</a></div>
+        <div class="admin-block"><div class="section-head"><div><div class="kicker">Pencairan</div><h3>Permintaan pencairan</h3></div><select id="withdrawal-filter" aria-label="Filter permintaan pencairan"><option value="open">Perlu tindakan</option><option value="pending">Menunggu admin</option><option value="approved">Disetujui</option><option value="paid">Sudah dibayar</option><option value="rejected">Ditolak</option><option value="all">Semua</option></select></div><div class="admin-slot" id="admin-withdrawal-slot"></div></div>
+        <div class="admin-block" id="admin-members"><div class="section-head"><div><div class="kicker">Anggota</div><h3>Anggota dan peran</h3></div></div><div class="member-list" id="member-list"></div><div class="entry-message" id="admin-message" role="status"></div></div>
+      </div>
+    </section>
     <section class="wrap section gated-content" id="tentang" data-tab="kerja" hidden>
       <div class="about"><div><div class="kicker">Tentang</div><h2>Energy Star Mining</h2></div><p>Energy Star Mining adalah identitas proyek freelance untuk bidang energi dan pertambangan. Halaman ini menjadi tempat memperkenalkan fokus kerja dan membuka ruang kolaborasi. Portofolio serta detail kontak dapat ditambahkan sesuai informasi yang ingin ditampilkan.</p></div>
     </section>
@@ -129,36 +151,43 @@
       const authForm=document.getElementById('auth-form'),authMessage=document.getElementById('auth-message'),authSubmit=document.getElementById('auth-submit'),authToggle=document.getElementById('auth-mode-toggle');
       const ledgerPanel=document.getElementById('ledger-panel'),accessMessage=document.getElementById('ledger-access-message'),dbMessage=document.getElementById('database-message');
       const money=new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0});
-      let db=null,currentUser=null,currentProfile=null,authMode='login',currentLedgerNet=0n,catalogProducts=[],editingCatalogId=null,editingCatalogImage='';
+      let adminProfiles=[],memberNet=new Map(),memberReserved=new Map(),withdrawalFilter='open',chatTimer=null,chatThreads=new Map(),chatActive=null,chatCount=0,db=null,currentUser=null,currentProfile=null,authMode='login',currentLedgerNet=0n,catalogProducts=[],editingCatalogId=null,editingCatalogImage='';
       const signupFields=['auth-name-field','auth-payout-method-field','auth-provider-field','auth-account-holder-field','auth-account-number-field'];
       function setSignupFields(show){for(const id of signupFields)document.getElementById(id).hidden=!show;document.getElementById('auth-name').required=show;document.getElementById('auth-heading').textContent=show?'Daftar anggota.':'Masuk ke Energy Star Mining.';document.getElementById('auth-description').textContent=show?'Isi nama, email, dan kata sandi. Detail rekening boleh dikosongkan. Jika diisi, informasi itu dapat dilihat anggota terkait dan admin.':'Masuk atau daftar sebagai anggota. Informasi rekening hanya dapat dilihat anggota terkait dan admin.';}
       function todayLocal(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
       dateInput.value=todayLocal();
       function say(el,text,ok=false){el.textContent=text;el.classList.toggle('ok',ok)}
       function configured(){return window.supabase&&SUPABASE_URL.startsWith('https://')&&!SUPABASE_PUBLISHABLE_KEY.startsWith('ISI_')}
-      function resetPrivateView(){currentUser=null;currentProfile=null;currentLedgerNet=0n;authMode='login';authSubmit.textContent='Masuk';authToggle.textContent='Belum punya akun? Daftar anggota';setSignupFields(false);document.querySelectorAll('.gated-content').forEach(el=>el.hidden=true);document.getElementById('main-nav').hidden=true;ledgerPanel.hidden=true;document.getElementById('withdrawal-panel').hidden=true;document.getElementById('signed-in').hidden=true;authForm.hidden=false;authToggle.hidden=false;accessMessage.hidden=false;accessMessage.textContent='Masuk terlebih dahulu untuk melihat catatan mining.';}
+      function resetPrivateView(){stopChat();currentUser=null;currentProfile=null;currentLedgerNet=0n;authMode='login';authSubmit.textContent='Masuk';authToggle.textContent='Belum punya akun? Daftar anggota';setSignupFields(false);document.querySelectorAll('.gated-content,.admin-only').forEach(el=>el.hidden=true);document.getElementById('main-nav').hidden=true;ledgerPanel.hidden=true;document.getElementById('withdrawal-panel').hidden=true;document.getElementById('signed-in').hidden=true;authForm.hidden=false;authToggle.hidden=false;accessMessage.hidden=false;accessMessage.textContent='Masuk terlebih dahulu untuk melihat catatan mining.';}
       async function loadProfiles(){
         const {data,error}=await db.from('mining_profiles').select('user_id,email,full_name,role').order('full_name');
         if(error)throw error;
         const select=document.getElementById('entry-member');select.replaceChildren();
         for(const person of data){const option=document.createElement('option');option.value=person.user_id;option.textContent=person.email;select.append(option)}
         if(currentUser)select.value=currentUser.id;
-        const list=document.getElementById('member-list');list.replaceChildren();
-        for(const person of data){
+        adminProfiles=data;renderMembers();
+      }
+      function renderMembers(){
+        const list=document.getElementById('member-list');if(!list||!currentUser)return;list.replaceChildren();let admins=0;
+        for(const person of adminProfiles){
+          if(person.role==='admin')admins++;
           const row=document.createElement('div');row.className='member-row';
           const label=document.createElement('span');label.textContent=(person.full_name||person.email)+' · '+person.email+(person.user_id===currentUser.id?' (akun kamu)':'');
+          const balance=document.createElement('span');balance.className='member-balance';balance.textContent='Saldo '+money.format((memberNet.get(person.user_id)||0n)-(memberReserved.get(person.user_id)||0n));
           const role=document.createElement('select');role.setAttribute('aria-label','Peran untuk '+(person.full_name||person.email));role.innerHTML='<option value="member">Anggota</option><option value="admin">Admin</option>';role.value=person.role;role.disabled=person.user_id===currentUser.id;
           const save=document.createElement('button');save.type='button';save.textContent='Simpan peran';save.disabled=role.disabled;
-          save.addEventListener('click',async()=>{if(!window.confirm('Simpan perubahan peran untuk akun ini?'))return;const {error:updateError}=await db.from('mining_profiles').update({role:role.value}).eq('user_id',person.user_id);if(updateError){say(authMessage,'Peran belum berhasil disimpan.',false);return}say(authMessage,'Peran anggota diperbarui.',true);await loadProfiles()});
-          row.append(label,role,save);list.append(row);
+          const note=document.getElementById('admin-message');
+          save.addEventListener('click',async()=>{if(!window.confirm('Simpan perubahan peran untuk akun ini?'))return;const {error:updateError}=await db.from('mining_profiles').update({role:role.value}).eq('user_id',person.user_id);if(updateError){say(note,'Peran belum berhasil disimpan.',false);return}say(note,'Peran anggota diperbarui.',true);await loadProfiles()});
+          row.append(label,balance,role,save);list.append(row);
         }
+        document.getElementById('stat-members').textContent=String(adminProfiles.length-admins);
       }
       function resetCatalogForm(){editingCatalogId=null;editingCatalogImage='';document.getElementById('catalog-form').reset();document.getElementById('catalog-save').textContent='Tambah produk';document.getElementById('catalog-cancel').hidden=true;say(document.getElementById('catalog-form-message'),'')}
       async function loadCatalog(){
         const list=document.getElementById('catalog-list'),message=document.getElementById('catalog-message');
         const {data,error}=await db.from('mining_catalog_products').select('id,name,description,price,currency,stock,image_url,is_active,created_at,updated_at').order('updated_at',{ascending:false});
         if(error){catalogProducts=[];list.replaceChildren();say(message,'Katalog belum bisa dimuat. Admin perlu menjalankan file setup katalog di Supabase.');return}
-        catalogProducts=data||[];const {data:interestData,error:interestError}=await db.from('mining_catalog_interest').select('product_id,member_id,choice'),interestCounts=new Map();
+        catalogProducts=data||[];document.getElementById('stat-products').textContent=catalogProducts.filter(p=>p.is_active).length+' dari '+catalogProducts.length;const {data:interestData,error:interestError}=await db.from('mining_catalog_interest').select('product_id,member_id,choice'),interestCounts=new Map();
         for(const response of interestData||[]){const tally=interestCounts.get(response.product_id)||{yes:0,no:0,mine:null};if(response.choice)tally.yes++;else tally.no++;if(response.member_id===currentUser.id)tally.mine=response.choice;interestCounts.set(response.product_id,tally)}
         list.replaceChildren();say(message,interestError?'Katalog tampil, tetapi polling belum aktif. Jalankan ulang file setup katalog terbaru di Supabase.':currentProfile?.role==='admin'?'Kelola produk untuk ditampilkan sebagai informasi. Admin melihat jumlah tanggapan minat; anggota hanya dapat melihat produk yang ditampilkan.':'Harga dan stok adalah informasi katalog. Pilihan minat bukan pesanan atau pembayaran.');
         if(!catalogProducts.length){const empty=document.createElement('div');empty.className='catalog-empty';empty.textContent='Belum ada produk yang ditampilkan.';list.append(empty);return}
@@ -184,7 +213,7 @@
         const query=db.from('mining_entries').select('id,member_id,entry_date,entry_type,amount,note,created_at,mining_profiles(email)').order('entry_date',{ascending:false}).order('created_at',{ascending:false});
         const {data,error}=await query;
         if(error){say(authMessage,'Catatan belum bisa dimuat. Periksa setup database dan izin akses.',false);return}
-        let income=0n,expense=0n;for(const item of data){if(item.entry_type==='income')income+=BigInt(item.amount);else expense+=BigInt(item.amount)}
+        memberNet=new Map();let income=0n,expense=0n;for(const item of data){const signed=item.entry_type==='income'?BigInt(item.amount):-BigInt(item.amount);memberNet.set(item.member_id,(memberNet.get(item.member_id)||0n)+signed);if(item.entry_type==='income')income+=BigInt(item.amount);else expense+=BigInt(item.amount)}
         currentLedgerNet=income-expense;document.getElementById('sum-income').textContent=money.format(income);document.getElementById('sum-expense').textContent=money.format(expense);document.getElementById('sum-balance').textContent=money.format(currentLedgerNet);
         const list=document.getElementById('entry-list');list.replaceChildren();
         if(!data.length){const empty=document.createElement('div');empty.className='entry-empty';empty.textContent=currentProfile.role==='admin'?'Belum ada catatan. Tambahkan pemasukan atau pengeluaran pertama.':'Belum ada catatan untuk akunmu.';list.append(empty);await loadWithdrawals();return}
@@ -204,12 +233,12 @@
         const isAdmin=currentProfile?.role==='admin',list=document.getElementById('withdrawal-list'),message=document.getElementById('withdrawal-message');
         const {data,error}=await db.from('mining_withdrawals').select('id,member_id,amount,status,note,created_at,reviewed_at,mining_profiles(email,full_name,payout_method,payout_provider,account_holder,account_number)').order('created_at',{ascending:false});
         if(error){list.replaceChildren();say(isAdmin?authMessage:message,'Fitur pencairan belum aktif. Jalankan setup pencairan di Supabase.');return}
-        const rows=data||[],reserved=rows.filter(item=>item.status!=='rejected').reduce((sum,item)=>sum+BigInt(item.amount),0n);
+        const rows=data||[];memberReserved=new Map();for(const item of rows)if(item.status!=='rejected')memberReserved.set(item.member_id,(memberReserved.get(item.member_id)||0n)+BigInt(item.amount));const shown=isAdmin&&withdrawalFilter!=='all'?rows.filter(item=>withdrawalFilter==='open'?item.status==='pending'||item.status==='approved':item.status===withdrawalFilter):rows,reserved=rows.filter(item=>item.status!=='rejected').reduce((sum,item)=>sum+BigInt(item.amount),0n);
         if(!isAdmin)document.getElementById('withdrawal-balance').textContent='Saldo tersedia untuk diajukan: '+money.format(currentLedgerNet-reserved);
-        if(isAdmin){const pending=rows.filter(item=>item.status==='pending').length;document.getElementById('withdrawal-balance').textContent=pending+' permintaan menunggu peninjauan.'}
-        list.replaceChildren();if(!rows.length){const empty=document.createElement('div');empty.className='entry-empty';empty.textContent=isAdmin?'Belum ada permintaan pencairan.':'Belum ada permintaan pencairan dari akunmu.';list.append(empty);return}
+        if(isAdmin){const pending=rows.filter(item=>item.status==='pending').length,approved=rows.filter(item=>item.status==='approved').reduce((sum,item)=>sum+BigInt(item.amount),0n);document.getElementById('withdrawal-balance').textContent=pending+' permintaan menunggu peninjauan.';document.getElementById('stat-pending').textContent=String(pending);document.getElementById('stat-approved').textContent=money.format(approved);renderMembers()}
+        list.replaceChildren();if(!shown.length){const empty=document.createElement('div');empty.className='entry-empty';empty.textContent=isAdmin?'Tidak ada permintaan untuk filter ini.':'Belum ada permintaan pencairan dari akunmu.';list.append(empty);return}
         const statusText={pending:'Menunggu admin',approved:'Disetujui, menunggu pembayaran',rejected:'Ditolak',paid:'Sudah dibayar'};
-        for(const item of rows){
+        for(const item of shown){
           const profile=Array.isArray(item.mining_profiles)?item.mining_profiles[0]:item.mining_profiles,row=document.createElement('article');row.className='withdrawal-row';
           const main=document.createElement('div');main.className='withdrawal-main';const title=document.createElement('strong');title.textContent=(isAdmin?(profile?.full_name||profile?.email||'Anggota')+' · ':'')+money.format(BigInt(item.amount));
           const detail=document.createElement('span');const stamp=new Date(item.created_at).toLocaleString('id-ID');detail.textContent=stamp+' · '+(statusText[item.status]||item.status)+(item.note?' · '+item.note:'');
@@ -230,13 +259,67 @@
         const {data,error}=await db.from('mining_profiles').select('user_id,email,full_name,role').eq('user_id',user.id).maybeSingle();
         if(error||!data){currentProfile=null;ledgerPanel.hidden=true;accessMessage.hidden=false;accessMessage.textContent='Profil akun belum siap. Pastikan setup database sudah dijalankan.';return}
         currentProfile=data;document.querySelectorAll('.gated-content').forEach(el=>el.hidden=false);document.getElementById('main-nav').hidden=false;document.getElementById('signed-in').hidden=false;document.getElementById('signed-in-label').textContent=(data.full_name||data.email)+' · '+(data.role==='admin'?'Admin':'Anggota');
-        ledgerPanel.hidden=false;accessMessage.hidden=true;const isAdmin=data.role==='admin';document.getElementById('catalog-form').hidden=!isAdmin;document.getElementById('catalog-refresh').hidden=!isAdmin;document.getElementById('ledger-scope').textContent=isAdmin?'Admin melihat dan mengelola catatan semua anggota.':'Kamu hanya dapat melihat catatan akunmu sendiri. Pengelolaan keuangan dilakukan admin.';
+        ledgerPanel.hidden=false;accessMessage.hidden=true;const isAdmin=data.role==='admin';document.querySelectorAll('.admin-only').forEach(el=>el.hidden=!isAdmin);{const wp=document.getElementById('withdrawal-panel');if(isAdmin)document.getElementById('admin-withdrawal-slot').append(wp);else document.getElementById('withdrawal-home').before(wp)}document.getElementById('catalog-form').hidden=!isAdmin;document.getElementById('catalog-refresh').hidden=!isAdmin;document.getElementById('ledger-scope').textContent=isAdmin?'Admin melihat dan mengelola catatan semua anggota.':'Kamu hanya dapat melihat catatan akunmu sendiri. Pengelolaan keuangan dilakukan admin.';
         document.getElementById('ledger-kicker').textContent=isAdmin?'Panel admin':'Panel anggota';document.getElementById('ledger-heading').textContent=isAdmin?'Kelola keuangan mining.':'Ringkasan akun mining.';document.getElementById('ledger-description').textContent=isAdmin?'Catat, tinjau, dan hapus pemasukan atau pengeluaran anggota.':'Lihat ringkasan dan catatan milik akunmu. Hubungi admin untuk koreksi catatan.';
         document.getElementById('mining-entry-form').hidden=!isAdmin;document.getElementById('entry-member-field').hidden=!isAdmin;document.getElementById('admin-members').hidden=!isAdmin;document.getElementById('withdrawal-panel').hidden=false;document.getElementById('withdrawal-form').hidden=isAdmin;document.getElementById('withdrawal-kicker').textContent=isAdmin?'Panel admin':'Panel anggota';document.getElementById('withdrawal-heading').textContent=isAdmin?'Kelola permintaan pencairan':'Ajukan pencairan';document.getElementById('withdrawal-summary').textContent=isAdmin?'Tinjau permintaan anggota dan perbarui status setelah diproses.':'Ajukan pencairan dari saldo tersedia. Admin akan meninjau permintaan.';
         if(data.role==='admin'){try{await loadProfiles()}catch{say(authMessage,'Daftar anggota belum bisa dimuat.',false)}}
         await loadCatalog();
         await loadEntries();
+        window.dispatchEvent(new Event('hashchange'));
+        startChat();
       }
+      const chatSeenKey=id=>'es-chat-seen-'+currentUser.id+'-'+id;
+      function chatSeen(id){try{return localStorage.getItem(chatSeenKey(id))||''}catch{return ''}}
+      function chatMarkSeen(id){const list=chatThreads.get(id)||[];if(!list.length)return;try{localStorage.setItem(chatSeenKey(id),list[list.length-1].created_at)}catch{}}
+      function chatUnread(id){const seen=chatSeen(id);return (chatThreads.get(id)||[]).some(m=>m.sender_id!==currentUser.id&&(!seen||new Date(m.created_at)>new Date(seen)))}
+      function stopChat(){clearInterval(chatTimer);chatTimer=null;chatThreads=new Map();chatActive=null;chatCount=0;const link=document.querySelector('[data-tab-link="obrolan"]');if(link)link.textContent='Obrolan'}
+      function startChat(){stopChat();loadChat();chatTimer=setInterval(()=>{if(!document.hidden)loadChat()},10000)}
+      async function loadChat(){
+        if(!currentUser||!currentProfile)return;
+        let query=db.from('mining_messages').select('id,member_id,sender_id,body,created_at').order('created_at',{ascending:false}).limit(500);
+        if(currentProfile.role!=='admin')query=query.eq('member_id',currentUser.id);
+        const {data,error}=await query;
+        if(error){clearInterval(chatTimer);chatTimer=null;say(document.getElementById('chat-message'),'Obrolan belum aktif. Jalankan file setup-obrolan.sql di Supabase, lalu muat ulang halaman.');renderChat();return}
+        chatThreads=new Map();for(const m of data.reverse()){if(!chatThreads.has(m.member_id))chatThreads.set(m.member_id,[]);chatThreads.get(m.member_id).push(m)}
+        renderChat();
+      }
+      function renderChat(){
+        if(!currentUser||!currentProfile)return;
+        const isAdmin=currentProfile.role==='admin',people=document.getElementById('chat-people'),log=document.getElementById('chat-log'),tabOn=!document.getElementById('obrolan').classList.contains('tab-off');
+        let members=[];
+        if(isAdmin){
+          const last=id=>{const l=chatThreads.get(id);return l?new Date(l[l.length-1].created_at).getTime():0};
+          members=adminProfiles.filter(p=>p.role==='member').sort((a,b)=>last(b.user_id)-last(a.user_id)||String(a.full_name||a.email).localeCompare(String(b.full_name||b.email)));
+          if(!members.some(p=>p.user_id===chatActive))chatActive=members[0]?.user_id||null;
+        }else chatActive=currentUser.id;
+        if(tabOn&&chatActive)chatMarkSeen(chatActive);
+        document.querySelector('.chat-shell').classList.toggle('solo',!isAdmin);people.hidden=!isAdmin;
+        document.getElementById('chat-kicker').textContent=isAdmin?'Panel admin':'Obrolan pribadi';
+        document.getElementById('chat-heading').textContent=isAdmin?'Balas anggota.':'Hubungi admin.';
+        document.getElementById('chat-description').textContent=isAdmin?'Pilih anggota untuk membaca dan membalas. Percakapan hanya terlihat oleh anggota itu dan admin.':'Percakapan ini hanya terlihat oleh kamu dan admin. Jangan kirim kata sandi atau nomor rekening di sini.';
+        if(isAdmin){
+          people.replaceChildren();
+          for(const person of members){const l=chatThreads.get(person.user_id)||[],button=document.createElement('button');button.type='button';button.className='chat-person'+(chatUnread(person.user_id)?' unread':'');button.setAttribute('aria-current',String(person.user_id===chatActive));const name=document.createElement('strong');name.textContent=person.full_name||person.email;const preview=document.createElement('span');preview.textContent=l.length?l[l.length-1].body:'Belum ada pesan';button.append(name,preview);button.addEventListener('click',()=>{chatActive=person.user_id;chatCount=-1;renderChat()});people.append(button)}
+          if(!members.length){const empty=document.createElement('div');empty.className='entry-empty';empty.textContent='Belum ada anggota.';people.append(empty)}
+        }
+        const list=chatThreads.get(chatActive)||[],stick=log.scrollHeight-log.scrollTop-log.clientHeight<60,person=isAdmin?adminProfiles.find(p=>p.user_id===chatActive):null;
+        document.getElementById('chat-title').textContent=isAdmin?(person?(person.full_name||person.email):'Belum ada anggota'):'Admin Energy Star';
+        document.getElementById('chat-form').hidden=!chatActive;log.replaceChildren();
+        if(!list.length){const empty=document.createElement('div');empty.className='entry-empty';empty.textContent='Belum ada pesan. Tulis pesan pertama di bawah.';log.append(empty)}
+        for(const m of list){const bubble=document.createElement('div');bubble.className='chat-bubble'+(m.sender_id===currentUser.id?' mine':'');bubble.append(document.createTextNode(m.body));const time=document.createElement('time');time.textContent=new Date(m.created_at).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});bubble.append(time);log.append(bubble)}
+        if(stick||chatCount!==list.length)log.scrollTop=log.scrollHeight;chatCount=list.length;
+        const link=document.querySelector('[data-tab-link="obrolan"]');if(link)link.textContent='Obrolan'+([...chatThreads.keys()].some(chatUnread)?' •':'');
+      }
+      new MutationObserver(()=>{chatCount=-1;renderChat()}).observe(document.getElementById('obrolan'),{attributes:true,attributeFilter:['class']});
+      document.getElementById('chat-input').addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();document.getElementById('chat-form').requestSubmit()}});
+      document.getElementById('chat-form').addEventListener('submit',async event=>{
+        event.preventDefault();const input=document.getElementById('chat-input'),body=input.value.trim(),send=document.getElementById('chat-send'),note=document.getElementById('chat-message');
+        if(!body||!chatActive||!currentUser)return;send.disabled=true;say(note,'');
+        const {error}=await db.from('mining_messages').insert({member_id:chatActive,sender_id:currentUser.id,body});send.disabled=false;
+        if(error){say(note,'Pesan belum terkirim. Pastikan setup-obrolan.sql sudah dijalankan di Supabase.');return}
+        input.value='';await loadChat();
+      });
+      document.getElementById('withdrawal-filter').addEventListener('change',event=>{withdrawalFilter=event.target.value;loadWithdrawals()});
       authToggle.addEventListener('click',()=>{authMode=authMode==='login'?'signup':'login';setSignupFields(authMode==='signup');authSubmit.textContent=authMode==='login'?'Masuk':'Daftar anggota';authToggle.textContent=authMode==='login'?'Belum punya akun? Daftar anggota':'Sudah punya akun? Masuk';document.getElementById('auth-password').autocomplete=authMode==='login'?'current-password':'new-password';say(authMessage,'')});
       document.getElementById('catalog-cancel').addEventListener('click',resetCatalogForm);
       document.getElementById('catalog-refresh').addEventListener('click',loadCatalog);
@@ -307,10 +390,10 @@
   </script>
   <script>
     (()=>{
-      const tabs=['kerja','mining','katalog'],secs=[...document.querySelectorAll('[data-tab]')],links=[...document.querySelectorAll('[data-tab-link]')];
+      const tabs=['kerja','mining','katalog','obrolan','admin'],secs=[...document.querySelectorAll('[data-tab]')],links=[...document.querySelectorAll('[data-tab-link]')];
       const idToTab={};secs.forEach(el=>idToTab[el.id]=el.dataset.tab);
       function show(tab){
-        if(!tabs.includes(tab))tab='kerja';
+        if(!tabs.includes(tab)||(tab==='admin'&&document.querySelector('[data-tab-link="admin"]').hidden))tab='kerja';
         secs.forEach(el=>el.classList.toggle('tab-off',el.dataset.tab!==tab));
         links.forEach(a=>{const on=a.dataset.tabLink===tab;a.classList.toggle('active',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
         return tab;
