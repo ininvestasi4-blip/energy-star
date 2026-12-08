@@ -22,7 +22,7 @@
     @media(max-width:520px){.catalog-grid{grid-template-columns:1fr}}
   </style>
   <style>
-    .tab-off{display:none!important}.nav a[data-tab-link]{padding:8px 0;border-bottom:2px solid transparent}.nav a[data-tab-link].active{color:var(--green);border-bottom-color:var(--green)}
+    .tab-off{display:none!important}.chart-card{padding:16px;border:1px solid var(--line);border-radius:15px;background:#101a14;margin-bottom:17px}.chart-card h3{font-size:13px;margin:0 0 10px}.chart-card svg{width:100%;height:auto;display:block}.chart-legend{display:flex;gap:14px;margin-top:8px;color:var(--muted);font-size:11px}.chart-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hbar{display:grid;grid-template-columns:minmax(80px,32%) 1fr auto;gap:10px;align-items:center;font-size:12px;margin:8px 0}.hbar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbar-track{height:10px;border-radius:6px;background:#19271e;overflow:hidden}.hbar-fill{height:100%;border-radius:6px;background:var(--mint)}.hbar-fill.neg{background:#ffad9e}.hbar-value{color:var(--muted);white-space:nowrap}@media(max-width:760px){.chart-grid{grid-template-columns:1fr}}.signed-in #akses{padding:6px 0 26px}.signed-in #akses .section-head,.signed-in #database-message,.signed-in .auth-message:empty{display:none}.signed-in #akses .cashflow{padding:14px 18px}.signed-in .auth-tools{margin-top:0}.signed-in .auth-message:not(:empty){position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;max-width:min(92vw,460px);margin:0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#14211a;box-shadow:0 8px 30px #0008;text-align:center}.nav a[data-tab-link]{padding:8px 0;border-bottom:2px solid transparent}.nav a[data-tab-link].active{color:var(--green);border-bottom-color:var(--green)}
     @media(max-width:760px){.nav a[data-tab-link]{padding:6px 0}}
     .admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.admin-links{display:flex;gap:10px;flex-wrap:wrap}.admin-block{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}.admin-block .section-head{margin-bottom:14px}.admin-block h3{font-size:15px;margin:0}.admin-block select{padding:8px;border:1px solid var(--line);border-radius:9px;background:#0b1511;color:var(--text);font:inherit;font-size:12px}.admin-slot .withdrawal-panel{margin:0;padding:0;border:0}.admin-slot .withdrawal-panel>.section-head{display:none}.member-list .member-row{grid-template-columns:minmax(0,1fr) auto auto auto}.member-balance{font-size:12px;font-weight:800;color:var(--green);white-space:nowrap}
         .chat-shell{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;padding:18px}.chat-shell.solo{grid-template-columns:1fr}.chat-people{display:grid;gap:8px;align-content:start;max-height:460px;overflow:auto}.chat-person{text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#101a14;color:var(--text);font:inherit;cursor:pointer}.chat-person[aria-current=true]{border-color:var(--green)}.chat-person strong{display:block;font-size:13px}.chat-person span{display:block;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat-person.unread strong:after{content:" •";color:var(--green)}.chat-title{font-size:14px;font-weight:750;margin-bottom:10px}.chat-log{height:380px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#0b1511}.chat-bubble{max-width:78%;padding:9px 12px;border-radius:14px;background:#19271e;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.chat-bubble.mine{align-self:flex-end;background:var(--green);color:#122018}.chat-bubble time{display:block;margin-top:3px;font-size:10px;opacity:.65}.chat-form{display:flex;gap:10px;margin-top:10px;align-items:flex-end}.chat-form textarea{flex:1;min-height:44px;max-height:120px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#0b1511;color:var(--text);font:inherit;resize:vertical}.chat-form[hidden]{display:none!important}
@@ -36,24 +36,6 @@
     <nav class="nav" aria-label="Menu utama" id="main-nav" hidden><a href="#kerja" data-tab-link="kerja">Bidang &amp; cara kerja</a><a href="#mining" data-tab-link="mining">Catatan mining</a><a href="#katalog" data-tab-link="katalog">Katalog produk</a><a href="#obrolan" data-tab-link="obrolan">Obrolan</a><a href="#admin" data-tab-link="admin" class="admin-only" hidden>Admin</a></nav>
   </header>
   <main>
-    <section class="wrap section" id="akses">
-      <div class="section-head"><div><div class="kicker">Akses akun</div><h2 id="auth-heading">Masuk ke Energy Star Mining.</h2></div><p id="auth-description">Masuk atau daftar sebagai anggota. Informasi rekening hanya dapat dilihat anggota terkait dan admin.</p></div>
-      <div class="cashflow auth-card">
-        <p class="cash-note" id="database-message">Hubungkan Supabase untuk mengaktifkan login dan penyimpanan bersama.</p>
-        <form class="auth-form" id="auth-form">
-          <label class="auth-extra" id="auth-name-field" hidden><span>Nama lengkap</span><input id="auth-name" type="text" autocomplete="name" maxlength="100" placeholder="Nama lengkap"></label>
-          <input id="auth-email" type="email" autocomplete="username" placeholder="Email" required>
-          <input id="auth-password" type="password" autocomplete="current-password" placeholder="Kata sandi" minlength="8" required>
-          <label class="auth-extra" id="auth-payout-method-field" hidden><span>Rekening pencairan (opsional)</span><select id="auth-payout-method"><option value="">Pilih bank atau e-wallet</option><option value="bank">Bank</option><option value="ewallet">E-wallet</option></select></label>
-          <label class="auth-extra" id="auth-provider-field" hidden><span>Nama bank atau e-wallet</span><input id="auth-provider" type="text" maxlength="80" placeholder="Contoh: BCA atau GoPay"></label>
-          <label class="auth-extra" id="auth-account-holder-field" hidden><span>Nama pemilik rekening</span><input id="auth-account-holder" type="text" maxlength="100" autocomplete="off"></label>
-          <label class="auth-extra" id="auth-account-number-field" hidden><span>Nomor rekening / e-wallet</span><input id="auth-account-number" type="text" inputmode="numeric" maxlength="40" autocomplete="off"></label>
-          <button class="btn primary" id="auth-submit" type="submit">Masuk</button>
-        </form>
-        <div class="auth-tools"><button class="text-button" id="auth-mode-toggle" type="button">Belum punya akun? Daftar anggota</button><div id="signed-in" hidden><span id="signed-in-label"></span> <button class="text-button" id="auth-logout" type="button">Keluar</button></div></div>
-        <div class="auth-message" id="auth-message" role="status"></div>
-      </div>
-    </section>
     <section class="wrap hero gated-content" id="home" data-tab="kerja" hidden>
       <div><div class="eyebrow"><span class="dot"></span> Freelance Energy Star Mining</div><h1>Kolaborasi untuk<br><span>energi & mining.</span></h1><p>Halaman profil untuk memperkenalkan proyek, bidang kerja freelance, dan kolaborasi di sektor energi serta pertambangan.</p><div class="actions"><a class="btn primary" href="#layanan">Jelajahi bidang kerja <span aria-hidden="true">→</span></a><a class="btn" href="#tentang">Tentang proyek</a></div></div>
       <div class="visual" aria-label="Ilustrasi energi"><div class="orb">K</div><div class="visual-label">Energy Star · Mining</div></div>
@@ -76,6 +58,7 @@
       <div class="cashflow" id="ledger-panel" hidden>
         <p class="cash-note" id="ledger-scope">Catatan tersimpan di database.</p>
         <div class="totals" aria-live="polite"><article class="total-card"><span>Total pemasukan</span><strong id="sum-income">Rp0</strong></article><article class="total-card"><span>Total pengeluaran</span><strong id="sum-expense">Rp0</strong></article><article class="total-card balance"><span>Selisih</span><strong id="sum-balance">Rp0</strong></article></div>
+        <div class="chart-card"><h3>Pemasukan dan pengeluaran 6 bulan terakhir</h3><div id="ledger-chart"></div><div class="chart-legend"><span><i style="background:#71d5a0"></i>Pemasukan</span><span><i style="background:#ffad9e"></i>Pengeluaran</span></div></div>
         <form class="entry-form" id="mining-entry-form" hidden>
           <div class="entry-field member-field" id="entry-member-field" hidden><label for="entry-member">Catat untuk anggota</label><select id="entry-member"></select></div>
           <div class="entry-field"><label for="entry-date">Tanggal</label><input id="entry-date" type="date" required></div>
@@ -132,6 +115,7 @@
       <div class="section-head"><div><div class="kicker">Layanan admin</div><h2>Kelola anggota dan pencairan.</h2></div><p>Hanya tampil untuk akun admin. Perubahan peran dan status pencairan langsung tersimpan di database.</p></div>
       <div class="cashflow">
         <div class="admin-stats" aria-live="polite"><article class="total-card"><span>Anggota</span><strong id="stat-members">–</strong></article><article class="total-card"><span>Pencairan menunggu</span><strong id="stat-pending">–</strong></article><article class="total-card balance"><span>Disetujui, belum dibayar</span><strong id="stat-approved">–</strong></article><article class="total-card"><span>Produk tampil</span><strong id="stat-products">–</strong></article></div>
+        <div class="chart-grid"><div class="chart-card"><h3>Saldo tersedia per anggota</h3><div id="admin-balance-chart"></div></div><div class="chart-card"><h3>Nominal pencairan per status</h3><div id="admin-withdrawal-chart"></div></div></div>
         <div class="admin-links"><a class="btn" href="#mining">Catat transaksi</a><a class="btn" href="#katalog">Kelola katalog</a></div>
         <div class="admin-block"><div class="section-head"><div><div class="kicker">Pencairan</div><h3>Permintaan pencairan</h3></div><select id="withdrawal-filter" aria-label="Filter permintaan pencairan"><option value="open">Perlu tindakan</option><option value="pending">Menunggu admin</option><option value="approved">Disetujui</option><option value="paid">Sudah dibayar</option><option value="rejected">Ditolak</option><option value="all">Semua</option></select></div><div class="admin-slot" id="admin-withdrawal-slot"></div></div>
         <div class="admin-block" id="admin-members"><div class="section-head"><div><div class="kicker">Anggota</div><h3>Anggota dan peran</h3></div></div><div class="member-list" id="member-list"></div><div class="entry-message" id="admin-message" role="status"></div></div>
@@ -140,8 +124,26 @@
     <section class="wrap section gated-content" id="tentang" data-tab="kerja" hidden>
       <div class="about"><div><div class="kicker">Tentang</div><h2>Energy Star Mining</h2></div><p>Energy Star Mining adalah identitas proyek freelance untuk bidang energi dan pertambangan. Halaman ini menjadi tempat memperkenalkan fokus kerja dan membuka ruang kolaborasi. Portofolio serta detail kontak dapat ditambahkan sesuai informasi yang ingin ditampilkan.</p></div>
     </section>
+    <section class="wrap section" id="akses">
+      <div class="section-head"><div><div class="kicker">Akses akun</div><h2 id="auth-heading">Masuk ke Energy Star Mining.</h2></div><p id="auth-description">Masuk atau daftar sebagai anggota. Informasi rekening hanya dapat dilihat anggota terkait dan admin.</p></div>
+      <div class="cashflow auth-card">
+        <p class="cash-note" id="database-message">Hubungkan Supabase untuk mengaktifkan login dan penyimpanan bersama.</p>
+        <form class="auth-form" id="auth-form">
+          <label class="auth-extra" id="auth-name-field" hidden><span>Nama lengkap</span><input id="auth-name" type="text" autocomplete="name" maxlength="100" placeholder="Nama lengkap"></label>
+          <input id="auth-email" type="email" autocomplete="username" placeholder="Email" required>
+          <input id="auth-password" type="password" autocomplete="current-password" placeholder="Kata sandi" minlength="8" required>
+          <label class="auth-extra" id="auth-payout-method-field" hidden><span>Rekening pencairan (opsional)</span><select id="auth-payout-method"><option value="">Pilih bank atau e-wallet</option><option value="bank">Bank</option><option value="ewallet">E-wallet</option></select></label>
+          <label class="auth-extra" id="auth-provider-field" hidden><span>Nama bank atau e-wallet</span><input id="auth-provider" type="text" maxlength="80" placeholder="Contoh: BCA atau GoPay"></label>
+          <label class="auth-extra" id="auth-account-holder-field" hidden><span>Nama pemilik rekening</span><input id="auth-account-holder" type="text" maxlength="100" autocomplete="off"></label>
+          <label class="auth-extra" id="auth-account-number-field" hidden><span>Nomor rekening / e-wallet</span><input id="auth-account-number" type="text" inputmode="numeric" maxlength="40" autocomplete="off"></label>
+          <button class="btn primary" id="auth-submit" type="submit">Masuk</button>
+        </form>
+        <div class="auth-tools"><button class="text-button" id="auth-mode-toggle" type="button">Belum punya akun? Daftar anggota</button><div id="signed-in" hidden><span id="signed-in-label"></span> <button class="text-button" id="auth-logout" type="button">Keluar</button></div></div>
+        <div class="auth-message" id="auth-message" role="status"></div>
+      </div>
+    </section>
   </main>
-  <footer class="wrap footer gated-content" id="main-footer" hidden><span>© 2026 Energy Star Mining</span><span>Freelance · Energy · Mining</span></footer>
+  <footer class="wrap footer gated-content" id="main-footer" hidden><span>© 2026 Energy Star Mining</span><span>Freelance · Energy · Mining</span><span id="db-status"></span></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (()=>{
@@ -154,11 +156,31 @@
       let adminProfiles=[],memberNet=new Map(),memberReserved=new Map(),withdrawalFilter='open',chatTimer=null,chatThreads=new Map(),chatActive=null,chatCount=0,db=null,currentUser=null,currentProfile=null,authMode='login',currentLedgerNet=0n,catalogProducts=[],editingCatalogId=null,editingCatalogImage='';
       const signupFields=['auth-name-field','auth-payout-method-field','auth-provider-field','auth-account-holder-field','auth-account-number-field'];
       function setSignupFields(show){for(const id of signupFields)document.getElementById(id).hidden=!show;document.getElementById('auth-name').required=show;document.getElementById('auth-heading').textContent=show?'Daftar anggota.':'Masuk ke Energy Star Mining.';document.getElementById('auth-description').textContent=show?'Isi nama, email, dan kata sandi. Detail rekening boleh dikosongkan. Jika diisi, informasi itu dapat dilihat anggota terkait dan admin.':'Masuk atau daftar sebagai anggota. Informasi rekening hanya dapat dilihat anggota terkait dan admin.';}
+      const compact=new Intl.NumberFormat('id-ID',{notation:'compact',maximumFractionDigits:1});
+      function barChart(el,cats,series){
+        const W=420,H=220,L=48,R=6,T=10,B=26,max=Math.max(0,...series.flatMap(item=>item.values));
+        if(!max){el.innerHTML='<div class="entry-empty">Belum ada data untuk digambar.</div>';return}
+        const pow=10**Math.floor(Math.log10(max)),top=Math.ceil(max/pow)*pow,ph=H-T-B,gw=(W-L-R)/cats.length,bw=Math.min(22,gw/(series.length+1)),total=bw*series.length+4*(series.length-1);let g='';
+        for(const f of [0,.5,1]){const v=top*f,y=T+ph-ph*f;g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#304437"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#a5b5a8">${compact.format(v)}</text>`}
+        cats.forEach((c,i)=>{const x0=L+gw*i+(gw-total)/2;series.forEach((item,j)=>{const v=item.values[i],h=v?Math.max(ph*v/top,2):0;g+=`<rect x="${x0+j*(bw+4)}" y="${T+ph-h}" width="${bw}" height="${h}" rx="3" fill="${item.color}"><title>${item.name} ${c}: ${money.format(v)}</title></rect>`});g+=`<text x="${L+gw*i+gw/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="#a5b5a8">${c}</text>`});
+        el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik batang pemasukan dan pengeluaran per bulan">${g}</svg>`;
+      }
+      function hBars(el,items){
+        el.replaceChildren();
+        if(!items.length||items.every(item=>!item.value)){const empty=document.createElement('div');empty.className='entry-empty';empty.textContent='Belum ada data untuk digambar.';el.append(empty);return}
+        const max=Math.max(...items.map(item=>Math.abs(item.value)));
+        for(const item of items){const row=document.createElement('div');row.className='hbar';const label=document.createElement('span');label.className='hbar-label';label.textContent=item.label;label.title=item.label;const track=document.createElement('div');track.className='hbar-track';const fill=document.createElement('div');fill.className='hbar-fill'+(item.value<0?' neg':'');fill.style.width=Math.max(Math.abs(item.value)/max*100,item.value?2:0)+'%';track.append(fill);const value=document.createElement('span');value.className='hbar-value';value.textContent=money.format(item.value);row.append(label,track,value);el.append(row)}
+      }
+      function renderLedgerChart(rows){
+        const now=new Date(),months=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('id-ID',{month:'short'}),income:0,expense:0})}
+        for(const row of rows){const m=months.find(x=>x.key===String(row.entry_date).slice(0,7));if(m)m[row.entry_type==='income'?'income':'expense']+=Number(row.amount)}
+        barChart(document.getElementById('ledger-chart'),months.map(m=>m.label),[{name:'Pemasukan',color:'#71d5a0',values:months.map(m=>m.income)},{name:'Pengeluaran',color:'#ffad9e',values:months.map(m=>m.expense)}]);
+      }
       function todayLocal(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
       dateInput.value=todayLocal();
-      function say(el,text,ok=false){el.textContent=text;el.classList.toggle('ok',ok)}
+      function say(el,text,ok=false){el.textContent=text;el.classList.toggle('ok',ok);if(el===authMessage&&text&&currentUser){clearTimeout(say.t);say.t=setTimeout(()=>{if(authMessage.textContent===text)authMessage.textContent=''},6000)}}
       function configured(){return window.supabase&&SUPABASE_URL.startsWith('https://')&&!SUPABASE_PUBLISHABLE_KEY.startsWith('ISI_')}
-      function resetPrivateView(){stopChat();currentUser=null;currentProfile=null;currentLedgerNet=0n;authMode='login';authSubmit.textContent='Masuk';authToggle.textContent='Belum punya akun? Daftar anggota';setSignupFields(false);document.querySelectorAll('.gated-content,.admin-only').forEach(el=>el.hidden=true);document.getElementById('main-nav').hidden=true;ledgerPanel.hidden=true;document.getElementById('withdrawal-panel').hidden=true;document.getElementById('signed-in').hidden=true;authForm.hidden=false;authToggle.hidden=false;accessMessage.hidden=false;accessMessage.textContent='Masuk terlebih dahulu untuk melihat catatan mining.';}
+      function resetPrivateView(){document.body.classList.remove('signed-in');dbMessage.hidden=false;stopChat();currentUser=null;currentProfile=null;currentLedgerNet=0n;authMode='login';authSubmit.textContent='Masuk';authToggle.textContent='Belum punya akun? Daftar anggota';setSignupFields(false);document.querySelectorAll('.gated-content,.admin-only').forEach(el=>el.hidden=true);document.getElementById('main-nav').hidden=true;ledgerPanel.hidden=true;document.getElementById('withdrawal-panel').hidden=true;document.getElementById('signed-in').hidden=true;authForm.hidden=false;authToggle.hidden=false;accessMessage.hidden=false;accessMessage.textContent='Masuk terlebih dahulu untuk melihat catatan mining.';}
       async function loadProfiles(){
         const {data,error}=await db.from('mining_profiles').select('user_id,email,full_name,role').order('full_name');
         if(error)throw error;
@@ -180,7 +202,7 @@
           save.addEventListener('click',async()=>{if(!window.confirm('Simpan perubahan peran untuk akun ini?'))return;const {error:updateError}=await db.from('mining_profiles').update({role:role.value}).eq('user_id',person.user_id);if(updateError){say(note,'Peran belum berhasil disimpan.',false);return}say(note,'Peran anggota diperbarui.',true);await loadProfiles()});
           row.append(label,balance,role,save);list.append(row);
         }
-        document.getElementById('stat-members').textContent=String(adminProfiles.length-admins);
+        document.getElementById('stat-members').textContent=String(adminProfiles.length-admins);hBars(document.getElementById('admin-balance-chart'),adminProfiles.filter(p=>p.role==='member').map(p=>({label:p.full_name||p.email,value:Number((memberNet.get(p.user_id)||0n)-(memberReserved.get(p.user_id)||0n))})).sort((a,b)=>b.value-a.value).slice(0,10));
       }
       function resetCatalogForm(){editingCatalogId=null;editingCatalogImage='';document.getElementById('catalog-form').reset();document.getElementById('catalog-save').textContent='Tambah produk';document.getElementById('catalog-cancel').hidden=true;say(document.getElementById('catalog-form-message'),'')}
       async function loadCatalog(){
@@ -215,7 +237,7 @@
         if(error){say(authMessage,'Catatan belum bisa dimuat. Periksa setup database dan izin akses.',false);return}
         memberNet=new Map();let income=0n,expense=0n;for(const item of data){const signed=item.entry_type==='income'?BigInt(item.amount):-BigInt(item.amount);memberNet.set(item.member_id,(memberNet.get(item.member_id)||0n)+signed);if(item.entry_type==='income')income+=BigInt(item.amount);else expense+=BigInt(item.amount)}
         currentLedgerNet=income-expense;document.getElementById('sum-income').textContent=money.format(income);document.getElementById('sum-expense').textContent=money.format(expense);document.getElementById('sum-balance').textContent=money.format(currentLedgerNet);
-        const list=document.getElementById('entry-list');list.replaceChildren();
+        renderLedgerChart(data);const list=document.getElementById('entry-list');list.replaceChildren();
         if(!data.length){const empty=document.createElement('div');empty.className='entry-empty';empty.textContent=currentProfile.role==='admin'?'Belum ada catatan. Tambahkan pemasukan atau pengeluaran pertama.':'Belum ada catatan untuk akunmu.';list.append(empty);await loadWithdrawals();return}
         for(const item of data){
           const row=document.createElement('article');row.className='entry-row';const main=document.createElement('div');main.className='entry-main';
@@ -235,7 +257,7 @@
         if(error){list.replaceChildren();say(isAdmin?authMessage:message,'Fitur pencairan belum aktif. Jalankan setup pencairan di Supabase.');return}
         const rows=data||[];memberReserved=new Map();for(const item of rows)if(item.status!=='rejected')memberReserved.set(item.member_id,(memberReserved.get(item.member_id)||0n)+BigInt(item.amount));const shown=isAdmin&&withdrawalFilter!=='all'?rows.filter(item=>withdrawalFilter==='open'?item.status==='pending'||item.status==='approved':item.status===withdrawalFilter):rows,reserved=rows.filter(item=>item.status!=='rejected').reduce((sum,item)=>sum+BigInt(item.amount),0n);
         if(!isAdmin)document.getElementById('withdrawal-balance').textContent='Saldo tersedia untuk diajukan: '+money.format(currentLedgerNet-reserved);
-        if(isAdmin){const pending=rows.filter(item=>item.status==='pending').length,approved=rows.filter(item=>item.status==='approved').reduce((sum,item)=>sum+BigInt(item.amount),0n);document.getElementById('withdrawal-balance').textContent=pending+' permintaan menunggu peninjauan.';document.getElementById('stat-pending').textContent=String(pending);document.getElementById('stat-approved').textContent=money.format(approved);renderMembers()}
+        if(isAdmin){const pending=rows.filter(item=>item.status==='pending').length,approved=rows.filter(item=>item.status==='approved').reduce((sum,item)=>sum+BigInt(item.amount),0n);document.getElementById('withdrawal-balance').textContent=pending+' permintaan menunggu peninjauan.';document.getElementById('stat-pending').textContent=String(pending);document.getElementById('stat-approved').textContent=money.format(approved);const sum=status=>rows.filter(item=>item.status===status).reduce((total,item)=>total+Number(item.amount),0);hBars(document.getElementById('admin-withdrawal-chart'),[['pending','Menunggu admin'],['approved','Disetujui'],['paid','Sudah dibayar'],['rejected','Ditolak']].map(([status,label])=>({label,value:sum(status)})));renderMembers()}
         list.replaceChildren();if(!shown.length){const empty=document.createElement('div');empty.className='entry-empty';empty.textContent=isAdmin?'Tidak ada permintaan untuk filter ini.':'Belum ada permintaan pencairan dari akunmu.';list.append(empty);return}
         const statusText={pending:'Menunggu admin',approved:'Disetujui, menunggu pembayaran',rejected:'Ditolak',paid:'Sudah dibayar'};
         for(const item of shown){
@@ -258,7 +280,7 @@
         document.getElementById('signed-in').hidden=false;document.getElementById('signed-in-label').textContent=(user.email||'Akun')+' · memeriksa akses';authForm.hidden=true;authToggle.hidden=true;
         const {data,error}=await db.from('mining_profiles').select('user_id,email,full_name,role').eq('user_id',user.id).maybeSingle();
         if(error||!data){currentProfile=null;ledgerPanel.hidden=true;accessMessage.hidden=false;accessMessage.textContent='Profil akun belum siap. Pastikan setup database sudah dijalankan.';return}
-        currentProfile=data;document.querySelectorAll('.gated-content').forEach(el=>el.hidden=false);document.getElementById('main-nav').hidden=false;document.getElementById('signed-in').hidden=false;document.getElementById('signed-in-label').textContent=(data.full_name||data.email)+' · '+(data.role==='admin'?'Admin':'Anggota');
+        currentProfile=data;document.querySelectorAll('.gated-content').forEach(el=>el.hidden=false);document.getElementById('main-nav').hidden=false;document.body.classList.add('signed-in');dbMessage.hidden=true;document.getElementById('signed-in').hidden=false;document.getElementById('signed-in-label').textContent=(data.full_name||data.email)+' · '+(data.role==='admin'?'Admin':'Anggota');
         ledgerPanel.hidden=false;accessMessage.hidden=true;const isAdmin=data.role==='admin';document.querySelectorAll('.admin-only').forEach(el=>el.hidden=!isAdmin);{const wp=document.getElementById('withdrawal-panel');if(isAdmin)document.getElementById('admin-withdrawal-slot').append(wp);else document.getElementById('withdrawal-home').before(wp)}document.getElementById('catalog-form').hidden=!isAdmin;document.getElementById('catalog-refresh').hidden=!isAdmin;document.getElementById('ledger-scope').textContent=isAdmin?'Admin melihat dan mengelola catatan semua anggota.':'Kamu hanya dapat melihat catatan akunmu sendiri. Pengelolaan keuangan dilakukan admin.';
         document.getElementById('ledger-kicker').textContent=isAdmin?'Panel admin':'Panel anggota';document.getElementById('ledger-heading').textContent=isAdmin?'Kelola keuangan mining.':'Ringkasan akun mining.';document.getElementById('ledger-description').textContent=isAdmin?'Catat, tinjau, dan hapus pemasukan atau pengeluaran anggota.':'Lihat ringkasan dan catatan milik akunmu. Hubungi admin untuk koreksi catatan.';
         document.getElementById('mining-entry-form').hidden=!isAdmin;document.getElementById('entry-member-field').hidden=!isAdmin;document.getElementById('admin-members').hidden=!isAdmin;document.getElementById('withdrawal-panel').hidden=false;document.getElementById('withdrawal-form').hidden=isAdmin;document.getElementById('withdrawal-kicker').textContent=isAdmin?'Panel admin':'Panel anggota';document.getElementById('withdrawal-heading').textContent=isAdmin?'Kelola permintaan pencairan':'Ajukan pencairan';document.getElementById('withdrawal-summary').textContent=isAdmin?'Tinjau permintaan anggota dan perbarui status setelah diproses.':'Ajukan pencairan dari saldo tersedia. Admin akan meninjau permintaan.';
@@ -379,7 +401,7 @@
         event.currentTarget.reset();say(document.getElementById('withdrawal-message'),'Permintaan tercatat. Admin akan meninjau; uang tidak dikirim otomatis.',true);await loadWithdrawals();
       });
       if(configured()){
-        db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);dbMessage.textContent='Database terhubung. Masuk atau daftar untuk mengelola catatan.';
+        db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);dbMessage.textContent='Database terhubung. Masuk atau daftar untuk mengelola catatan.';document.getElementById('db-status').textContent='Database terhubung';
         db.auth.onAuthStateChange((_event,session)=>{if(session?.user)setTimeout(()=>applyUser(session.user),0);else resetPrivateView()});
         db.auth.getSession().then(({data})=>applyUser(data.session?.user));
       }else{
