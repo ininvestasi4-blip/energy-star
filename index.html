@@ -79,7 +79,7 @@
         <h2>Liquidity Energy Star.</h2>
         <p class="cash-note" id="liquidity-message" role="status" hidden></p>
         <div class="liquidity-hero"><span>Liquidity saat ini · seluruh anggota</span><strong id="liquidity-net">Rp0</strong><span id="liquidity-counts">0 anggota · 0 transaksi</span></div>
-        <div class="chart-card" style="margin:16px 0 0"><h3>Naik turun liquidity · seluruh anggota</h3><div class="liq-tabs" id="liquidity-tabs" role="tablist"><button type="button" data-period="today">Hari ini</button><button type="button" data-period="week">Minggu ini</button><button type="button" data-period="month" class="active">Bulan ini</button><button type="button" data-period="year">Tahun ini</button></div><div id="liquidity-chart"></div><div class="chart-legend"><span><i style="background:#71d5a0"></i>Naik</span><span><i style="background:#ffad9e"></i>Turun</span><span><i style="background:#a5b5a8"></i>Titik awal</span></div><div class="liq-sum" id="liquidity-sum"></div><div class="liq-pct" id="liquidity-pct"></div></div>
+        <div class="chart-card" style="margin:16px 0 0"><h3>Grafik Energy Star</h3><div class="liq-tabs" id="liquidity-tabs" role="tablist"><button type="button" data-period="today">Hari ini</button><button type="button" data-period="week">Minggu ini</button><button type="button" data-period="month" class="active">Bulan ini</button><button type="button" data-period="year">Tahun ini</button></div><div id="liquidity-chart"></div><div class="chart-legend"><span><i style="background:#71d5a0"></i>Naik</span><span><i style="background:#ffad9e"></i>Turun</span><span><i style="background:#a5b5a8"></i>Titik awal</span></div><div class="liq-sum" id="liquidity-sum"></div><div class="liq-pct" id="liquidity-pct"></div></div>
       </div>
       <div class="section-head"><div><div class="kicker" id="ledger-kicker">Pengelolaan mining</div><h2 id="ledger-heading">Pemasukan, pengeluaran, dan selisih.</h2></div><p id="ledger-description">Catat transaksi serta keterangan singkat agar pergerakan dana mudah ditinjau.</p></div>
       <p class="cash-note" id="ledger-access-message">Masuk terlebih dahulu untuk melihat catatan mining.</p>
@@ -302,7 +302,7 @@
           g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${pts.length>20?3:4.5}" fill="${col}" stroke="#101a14" stroke-width="1.5"><title>${q.tip}: ${money.format(q.v)}${k?' ('+pctText(pc)+' dari titik sebelumnya)':''}</title></circle>`;
           });
         items.forEach((it,i)=>{if(it.tick)g+=`<text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#a5b5a8">${it.tick}</text>`});
-        el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik naik turun liquidity seluruh anggota">${g}</svg>`;
+        el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik Energy Star">${g}</svg>`;
       }
       function renderLiquidityChart(){
         const el=document.getElementById('liquidity-chart'),now=new Date(),today=ymd(now),rows=liqRows.map(r=>({d:String(r.entry_date).slice(0,10),n:Number(r.income||0)-Number(r.expense||0)}));
