@@ -34,6 +34,7 @@
     .ps-specs{margin:0 0 4px;border:1px solid var(--line);border-radius:14px;overflow:hidden}.ps-specs div{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:13px}.ps-specs div:last-child{border-bottom:0}.ps-specs dt{color:var(--muted)}.ps-specs dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
     .ps-box{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:16px;background:#101a14}.ps-qty{display:flex;align-items:center;gap:8px;margin-top:10px}.ps-qty button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#1b2c22;color:inherit;font-size:20px;cursor:pointer}.ps-qty input{width:96px;height:42px;text-align:center;border:1px solid var(--line);border-radius:12px;background:#0b1511;color:inherit;font:inherit;font-size:16px}.ps-box textarea{width:100%;min-height:70px;margin-top:12px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#0b1511;color:inherit;font:inherit;resize:vertical}
     .ps-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;border-top:1px solid var(--line);background:#101a14}.ps-footer:empty{display:none}.ps-total span{display:block;color:var(--muted);font-size:11px}.ps-total strong{font-size:18px}.ps-btn{border:0;border-radius:12px;padding:13px 20px;background:var(--green);color:#0b150f;font:inherit;font-weight:700;cursor:pointer}.ps-btn.ghost{background:#1b2c22;color:inherit;border:1px solid var(--line)}.ps-btn:disabled{opacity:.5;cursor:not-allowed}.ps-msg{margin-top:10px;font-size:12px;color:#ffad9e}.ps-note-list{margin:12px 0 0;padding-left:18px;color:var(--muted);font-size:12px;line-height:1.7}.ps-done{text-align:center;padding:40px 18px}.ps-check{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#0b150f;font-size:38px;font-weight:800}
+    .nom-thumb{display:block;width:140px;max-width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:1px solid var(--line);margin-bottom:8px}
     .orders-panel{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}.orders-panel h3{margin:0 0 6px;font-size:18px}.order-row{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#101a14;margin-top:10px}.order-row small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.order-total{font-weight:800;color:var(--green)}.order-chip{display:inline-block;margin-top:6px;padding:3px 10px;border:1px solid;border-radius:999px;font-size:11px;font-weight:700}.order-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}.order-actions button{padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:#1b2c22;color:inherit;font:inherit;font-size:12px;cursor:pointer}
     @media(max-width:420px){.catalog-values{grid-template-columns:1fr 1fr}.catalog-totals .total-card strong{font-size:17px}}
   </style>
@@ -113,6 +114,19 @@
           <div class="entry-message" id="entry-message" role="status"></div>
         </form>
         <div class="entry-list" id="entry-list" aria-live="polite"></div>
+        <div class="withdrawal-panel" id="nominal-panel">
+          <div class="section-head"><div><div class="kicker">Pengajuan</div><h3 id="nominal-title">Formulir pengajuan nominal</h3></div><p>Isi nominal dan lampirkan foto formulir. Admin memeriksa foto, lalu mengonfirmasi agar nominal masuk ke catatan.</p></div>
+          <form class="entry-form" id="nominal-form" hidden>
+            <div class="entry-field"><label for="nominal-type">Jenis</label><select id="nominal-type"><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select></div>
+            <div class="entry-field"><label for="nominal-amount">Nominal (Rp)</label><input id="nominal-amount" type="number" min="1" step="1" inputmode="numeric" placeholder="Contoh: 50000" required></div>
+            <div class="entry-field wide"><label for="nominal-photo">Foto formulir</label><input id="nominal-photo" type="file" accept="image/png,image/jpeg,image/webp" required></div>
+            <div class="entry-field wide"><label for="nominal-note">Catatan (opsional)</label><textarea id="nominal-note" maxlength="250" placeholder="Keterangan untuk admin"></textarea></div>
+            <div class="entry-tools"><span class="cash-note">Foto JPG, PNG, atau WebP maksimal 5 MB. Nominal baru masuk catatan setelah dikonfirmasi admin.</span><button class="btn primary" type="submit" id="nominal-submit">Kirim pengajuan</button></div>
+            <div class="entry-message" id="nominal-message" role="status"></div>
+          </form>
+          <p class="cash-note" id="nominal-status"></p>
+          <div id="nominal-list" aria-live="polite"></div>
+        </div>
         <div class="withdrawal-panel" id="withdrawal-panel" hidden>
           <div class="section-head"><div><div class="kicker" id="withdrawal-kicker">Pencairan</div><h3 id="withdrawal-heading">Permintaan pencairan</h3></div><p id="withdrawal-summary">Ajukan pencairan dari saldo tersedia. Admin akan meninjau permintaan.</p></div>
           <p class="cash-note" id="withdrawal-balance">Saldo tersedia: Rp0</p>
@@ -262,6 +276,44 @@
         document.getElementById('stat-members').textContent=String(adminProfiles.length-admins);hBars(document.getElementById('admin-balance-chart'),adminProfiles.filter(p=>p.role==='member').map(p=>({label:p.full_name||p.email,value:Number((memberNet.get(p.user_id)||0n)-(memberReserved.get(p.user_id)||0n))})).sort((a,b)=>b.value-a.value).slice(0,10));
       }
       function resetCatalogForm(){editingCatalogId=null;editingCatalogImage='';document.getElementById('catalog-form').reset();document.getElementById('catalog-save').textContent='Tambah produk';document.getElementById('catalog-cancel').hidden=true;say(document.getElementById('catalog-form-message'),'')}
+      const NOM_STATUS={menunggu:['Menunggu','#f3d36b'],dikonfirmasi:['Dikonfirmasi','#71d5a0'],ditolak:['Ditolak','#ffad9e']};
+      async function nominalDecide(id,approve,btn){
+        const st=document.getElementById('nominal-status');let reason=null;
+        if(approve){if(!window.confirm('Konfirmasi pengajuan ini? Nominal akan dicatat ke catatan mining anggota dan tidak bisa diulang.'))return}else{reason=window.prompt('Alasan penolakan (opsional):');if(reason===null)return}
+        btn.disabled=true;const {error}=await db.rpc('decide_nominal_request',{p_id:id,p_approve:approve,p_note:reason||null});
+        if(error){say(st,error.code==='P0001'?error.message:'Pengajuan belum bisa diproses.',false);btn.disabled=false;return}
+        say(st,approve?'Pengajuan dikonfirmasi dan nominal sudah dicatat.':'Pengajuan ditolak.',true);await loadEntries();
+      }
+      async function loadNominal(){
+        if(!db||!currentUser||!currentProfile)return;const admin=currentProfile.role==='admin',list=document.getElementById('nominal-list'),form=document.getElementById('nominal-form');
+        form.hidden=admin;document.getElementById('nominal-title').textContent=admin?'Pengajuan nominal masuk':'Formulir pengajuan nominal';
+        const {data,error}=await db.from('mining_nominal_requests').select('id,member_id,entry_type,amount,note,photo_path,status,admin_note,created_at').order('created_at',{ascending:false}).limit(100);
+        if(error){form.hidden=true;list.replaceChildren(mk('div','catalog-empty','Fitur pengajuan belum aktif. Admin perlu menjalankan setup-pengajuan-nominal.sql di Supabase.'));return}
+        const urls=new Map(),names=new Map();
+        if(data.length){const {data:signed}=await db.storage.from('mining-forms').createSignedUrls(data.map(r=>r.photo_path),3600);for(const x of signed||[])if(x.signedUrl)urls.set(x.path,x.signedUrl)}
+        if(admin){const {data:ppl}=await db.from('mining_profiles').select('user_id,full_name,email');for(const x of ppl||[])names.set(x.user_id,x.full_name||x.email)}
+        list.replaceChildren();if(!data.length){list.append(mk('div','catalog-empty',admin?'Belum ada pengajuan masuk.':'Belum ada pengajuan.'));return}
+        for(const r of data){
+          const row=mk('div','order-row'),info=mk('div'),right=mk('div'),[label,color]=NOM_STATUS[r.status]||[r.status,'#a5b5a8'],chip=mk('span','order-chip',label),url=urls.get(r.photo_path);
+          chip.style.color=color;chip.style.borderColor=color;right.style.textAlign='right';
+          if(url){const a=mk('a'),img=mk('img','nom-thumb');a.href=url;a.target='_blank';a.rel='noopener';a.title='Buka foto formulir';img.src=url;img.alt='Foto formulir pengajuan';img.loading='lazy';a.append(img);info.append(a)}else info.append(mk('small','','Foto tidak tersedia'));
+          info.append(mk('b','',(r.entry_type==='income'?'Pemasukan ':'Pengeluaran ')+money.format(Number(r.amount))),mk('small','',[admin?(names.get(r.member_id)||'Anggota'):'',new Date(r.created_at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})].filter(Boolean).join(' · ')));
+          if(r.note)info.append(mk('small','','Catatan: '+r.note));if(r.admin_note)info.append(mk('small','','Alasan admin: '+r.admin_note));
+          right.append(chip);row.append(info,right);
+          if(admin&&r.status==='menunggu'){const acts=mk('div','order-actions');for(const [t,ok] of [['Konfirmasi',true],['Tolak',false]]){const b=mk('button','',t);b.type='button';b.onclick=()=>nominalDecide(r.id,ok,b);acts.append(b)}row.append(acts)}
+          list.append(row)}
+      }
+      document.getElementById('nominal-form').addEventListener('submit',async event=>{
+        event.preventDefault();const msg=document.getElementById('nominal-message'),btn=document.getElementById('nominal-submit'),file=document.getElementById('nominal-photo').files[0],amount=Number(document.getElementById('nominal-amount').value);
+        if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){say(msg,'Foto harus JPG, PNG, atau WebP maksimal 5 MB.');return}
+        if(!Number.isInteger(amount)||amount<=0){say(msg,'Nominal harus bilangan bulat lebih dari 0.');return}
+        btn.disabled=true;say(msg,'Mengunggah foto...');const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':'webp',path=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+        const up=await db.storage.from('mining-forms').upload(path,file,{contentType:file.type,upsert:false});
+        if(up.error){btn.disabled=false;say(msg,'Foto belum terunggah. Pastikan setup-pengajuan-nominal.sql sudah dijalankan.');return}
+        const {error}=await db.from('mining_nominal_requests').insert({member_id:currentUser.id,entry_type:document.getElementById('nominal-type').value,amount,note:document.getElementById('nominal-note').value.trim()||null,photo_path:path});
+        btn.disabled=false;if(error){await db.storage.from('mining-forms').remove([path]);say(msg,'Pengajuan belum tersimpan.');return}
+        event.target.reset();say(msg,'Pengajuan terkirim. Menunggu konfirmasi admin.',true);await loadNominal();
+      });
       let catRows=[],catPeriod='month';
       function renderCatalogValue(){renderTrend(catRows,catPeriod,{chart:'catalog-value-chart',sum:'catalog-value-sum',pct:'catalog-value-pct',label:'Value katalog'})}
       async function loadCatalogValue(){
@@ -373,6 +425,7 @@
         }
       }
       async function loadEntries(){
+        loadNominal();
         const query=db.from('mining_entries').select('id,member_id,entry_date,entry_type,amount,note,created_at,mining_profiles(email)').order('entry_date',{ascending:false}).order('created_at',{ascending:false});
         const {data,error}=await query;
         if(error){say(authMessage,'Catatan belum bisa dimuat. Periksa setup database dan izin akses.',false);return}
