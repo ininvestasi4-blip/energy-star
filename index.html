@@ -132,9 +132,12 @@
       <div class="cashflow catalog-panel">
         <p class="cash-note" id="catalog-message">Informasi katalog dimuat dari database.</p>
         <button class="btn" id="catalog-refresh" type="button" hidden>Perbarui tanggapan</button>
-        <div class="totals catalog-totals" aria-live="polite"><article class="total-card"><span>Produk tampil</span><strong id="cat-sum-active">0</strong></article><article class="total-card"><span>Total stok info</span><strong id="cat-sum-stock">0</strong></article><article class="total-card balance"><span>Nilai katalog</span><strong id="cat-sum-value">Rp0</strong></article><article class="total-card"><span id="cat-sum-interest-label">Pilihan saya</span><strong id="cat-sum-interest">0</strong></article></div>
-        <p class="cash-note" id="catalog-value-note" hidden>Nilai katalog hanya menghitung produk berharga Rupiah (harga × stok).</p>
+        <div class="totals catalog-totals" aria-live="polite"><article class="total-card"><span>Produk tampil</span><strong id="cat-sum-active">0</strong></article><article class="total-card"><span>Total stok info</span><strong id="cat-sum-stock">0</strong></article><article class="total-card balance"><span>Nilai stok</span><strong id="cat-sum-value">Rp0</strong></article><article class="total-card"><span id="cat-sum-interest-label">Pilihan saya</span><strong id="cat-sum-interest">0</strong></article></div>
+        <p class="cash-note" id="catalog-value-note" hidden>Nilai stok hanya menghitung produk berharga Rupiah (harga × stok).</p>
         <div class="chart-card"><h3>Nilai stok per produk</h3><div id="catalog-chart"></div></div>
+        <div class="totals catalog-totals" aria-live="polite" style="margin-top:18px"><article class="total-card"><span>Nilai laku (+)</span><strong id="cv-laku">Rp0</strong></article><article class="total-card"><span>Nilai gagal (−)</span><strong id="cv-gagal">Rp0</strong></article><article class="total-card balance"><span>Value katalog</span><strong id="cv-net">Rp0</strong></article></div>
+        <p class="cash-note">Ketentuan: anggota memesan, lalu admin menilai pesanan. <b>Laku = +nilai pesanan</b>, <b>Gagal = −nilai pesanan</b> (stok kembali). Menunggu, diproses, dan dibatalkan belum dihitung. Hanya pesanan berharga Rupiah.</p>
+        <div class="chart-card"><h3>Grafik value katalog</h3><div class="liq-tabs" id="catalog-value-tabs"><button type="button" data-period="today">Hari ini</button><button type="button" data-period="week">Minggu ini</button><button type="button" data-period="month" class="active">Bulan ini</button><button type="button" data-period="year">Tahun ini</button></div><div id="catalog-value-chart"></div><div class="chart-legend"><span><i style="background:#71d5a0"></i>Naik (laku)</span><span><i style="background:#ffad9e"></i>Turun (gagal)</span><span><i style="background:#a5b5a8"></i>Titik awal</span></div><div class="liq-sum" id="catalog-value-sum"></div><div class="liq-pct" id="catalog-value-pct"></div></div>
         <form class="entry-form catalog-form" id="catalog-form" hidden>
           <div class="entry-field"><label for="catalog-name">Nama produk</label><input id="catalog-name" maxlength="120" placeholder="Contoh: emas batangan" required></div>
           <div class="entry-field"><label for="catalog-price">Harga informasi</label><input id="catalog-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Contoh: 100000" required></div>
@@ -259,8 +262,19 @@
         document.getElementById('stat-members').textContent=String(adminProfiles.length-admins);hBars(document.getElementById('admin-balance-chart'),adminProfiles.filter(p=>p.role==='member').map(p=>({label:p.full_name||p.email,value:Number((memberNet.get(p.user_id)||0n)-(memberReserved.get(p.user_id)||0n))})).sort((a,b)=>b.value-a.value).slice(0,10));
       }
       function resetCatalogForm(){editingCatalogId=null;editingCatalogImage='';document.getElementById('catalog-form').reset();document.getElementById('catalog-save').textContent='Tambah produk';document.getElementById('catalog-cancel').hidden=true;say(document.getElementById('catalog-form-message'),'')}
+      let catRows=[],catPeriod='month';
+      function renderCatalogValue(){renderTrend(catRows,catPeriod,{chart:'catalog-value-chart',sum:'catalog-value-sum',pct:'catalog-value-pct',label:'Value katalog'})}
+      async function loadCatalogValue(){
+        if(!db||!currentUser)return;const el=document.getElementById('catalog-value-chart');let data,error;
+        try{({data,error}=await db.rpc('get_catalog_value_series',{p_since:'2000-01-01'}))}catch(e){error=e}
+        if(error||!Array.isArray(data)){if(!catRows.length){el.innerHTML='<div class="entry-empty">Grafik belum tersedia. Admin perlu menjalankan setup-nilai-katalog.sql di Supabase.</div>'}return}
+        catRows=data;const inc=data.reduce((a,r)=>a+Number(r.income||0),0),exp=data.reduce((a,r)=>a+Number(r.expense||0),0),net=inc-exp;
+        document.getElementById('cv-laku').textContent='+'+money.format(inc);document.getElementById('cv-gagal').textContent=(exp?'−':'')+money.format(exp);document.getElementById('cv-net').textContent=(net>0?'+':net<0?'−':'')+money.format(Math.abs(net));
+        renderCatalogValue();
+      }
+      document.getElementById('catalog-value-tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-period]');if(!b)return;catPeriod=b.dataset.period;document.querySelectorAll('#catalog-value-tabs button').forEach(x=>x.classList.toggle('active',x===b));renderCatalogValue()});
       let psState=null,catalogHasType=false;
-      const ORDER_STATUS={menunggu:['Menunggu','#f3d36b'],diproses:['Diproses','#7cc4ff'],selesai:['Selesai','#71d5a0'],dibatalkan:['Dibatalkan','#ffad9e']};
+      const ORDER_STATUS={menunggu:['Menunggu','#f3d36b'],diproses:['Diproses','#7cc4ff'],selesai:['Selesai','#71d5a0'],laku:['Laku','#71d5a0'],gagal:['Gagal','#ffad9e'],dibatalkan:['Dibatalkan','#ffad9e']};
       function mk(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined&&text!==null)n.textContent=text;return n}
       function cur(c,v){return new Intl.NumberFormat('id-ID',{style:'currency',currency:c,maximumFractionDigits:c==='IDR'?0:2}).format(v)}
       function numID(v){return Number(v).toLocaleString('id-ID',{maximumFractionDigits:3})}
@@ -302,7 +316,7 @@
         }
       }
       async function orderAction(id,status,button){
-        const msg=document.getElementById('orders-message');if(status==='dibatalkan'&&!window.confirm('Batalkan pesanan ini? Stok akan dikembalikan.'))return;
+        const msg=document.getElementById('orders-message');const ask={dibatalkan:'Batalkan pesanan ini? Stok akan dikembalikan.',laku:'Tandai pesanan ini LAKU? Nilainya dihitung + pada value katalog.',gagal:'Tandai pesanan ini GAGAL? Nilainya dihitung − pada value katalog dan stok dikembalikan.'}[status];if(ask&&!window.confirm(ask))return;
         button.disabled=true;const {error}=await db.rpc('set_catalog_order_status',{p_order_id:id,p_status:status});
         if(error){say(msg,error.code==='P0001'?error.message:'Status pesanan belum bisa diubah.',false);button.disabled=false;return}
         await loadCatalog();
@@ -319,15 +333,15 @@
           chip.style.color=color;chip.style.borderColor=color;right.style.textAlign='right';
           info.append(mk('b','',numID(o.quantity)+' × '+o.product_name),mk('small','',[admin?(names.get(o.member_id)||'Anggota'):'',new Date(o.created_at).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}),'#'+o.id.slice(0,8).toUpperCase()].filter(Boolean).join(' · ')));
           if(o.note)info.append(mk('small','','Catatan: '+o.note));
-          right.append(mk('div','order-total',cur(o.currency,Number(o.total))),chip);row.append(info,right);
-          const defs=admin?(o.status==='menunggu'?[['Proses','diproses'],['Batalkan','dibatalkan']]:o.status==='diproses'?[['Selesai','selesai'],['Batalkan','dibatalkan']]:[]):(o.status==='menunggu'?[['Batalkan pesanan','dibatalkan']]:[]);
+          const tot=mk('div','order-total',(o.status==='laku'?'+':o.status==='gagal'?'−':'')+cur(o.currency,Number(o.total)));if(o.status==='gagal')tot.style.color='#ffad9e';right.append(tot,chip);row.append(info,right);
+          const defs=admin?(o.status==='menunggu'?[['Proses','diproses'],['Batalkan','dibatalkan']]:o.status==='diproses'?[['Laku (+)','laku'],['Gagal (−)','gagal'],['Batalkan','dibatalkan']]:[]):(o.status==='menunggu'?[['Batalkan pesanan','dibatalkan']]:[]);
           for(const [t,st] of defs){const b=mk('button','',t);b.type='button';b.onclick=()=>orderAction(o.id,st,b);acts.append(b)}
           if(defs.length)row.append(acts);list.append(row)}
       }
       document.getElementById('ps-back').addEventListener('click',()=>{if(psState&&psState.step==='confirm'){psState.step='detail';psState.error='';psRender()}else psClose()});
       document.addEventListener('keydown',e=>{if(e.key==='Escape'&&psState&&document.getElementById('zoom-overlay').hidden)psClose()});
       async function loadCatalog(){
-        loadOrders();
+        loadOrders();loadCatalogValue();
         const list=document.getElementById('catalog-list'),message=document.getElementById('catalog-message');
         const catQ=c=>db.from('mining_catalog_products').select(c).order('updated_at',{ascending:false});let catRes=await catQ('id,name,description,price,currency,stock,image_url,is_active,created_at,updated_at,product_type');catalogHasType=!catRes.error;if(catRes.error)catRes=await catQ('id,name,description,price,currency,stock,image_url,is_active,created_at,updated_at');const {data,error}=catRes;document.getElementById('catalog-type').closest('.entry-field').hidden=!catalogHasType;
         if(error){catalogProducts=[];list.replaceChildren();say(message,'Katalog belum bisa dimuat. Admin perlu menjalankan file setup katalog di Supabase.');return}
@@ -399,22 +413,23 @@
         items.forEach((it,i)=>{if(it.tick)g+=`<text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#a5b5a8">${it.tick}</text>`});
         el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik Energy Star">${g}</svg>`;
       }
-      function renderLiquidityChart(){
-        const el=document.getElementById('liquidity-chart'),now=new Date(),today=ymd(now),rows=liqRows.map(r=>({d:String(r.entry_date).slice(0,10),n:Number(r.income||0)-Number(r.expense||0)}));
+      function renderTrend(rowsIn,period,ids){
+        const el=document.getElementById(ids.chart),now=new Date(),today=ymd(now),rows=rowsIn.map(r=>({d:String(r.entry_date).slice(0,10),n:Number(r.income||0)-Number(r.expense||0)}));
         const before=k=>rows.reduce((a,r)=>r.d<k?a+r.n:a,0),through=k=>rows.reduce((a,r)=>r.d<=k?a+r.n:a,0),dayKey=(y,m,d)=>ymd(new Date(y,m,d));
         const Y0=now.getFullYear(),M0=now.getMonth(),D0=now.getDate();let items=[];
-        if(liqPeriod==='today'){items=[{tick:'Awal',tip:'Awal hari',v:before(today)},{tick:'Hari ini',tip:'Hari ini',v:through(today)}]}
-        else if(liqPeriod==='week'){const st=new Date(Y0,M0,D0-((now.getDay()+6)%7)),names=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];items=[{tick:'',tip:'Awal minggu',v:before(ymd(st))}];names.forEach((nm,i)=>{const k=dayKey(st.getFullYear(),st.getMonth(),st.getDate()+i);items.push({tick:nm,tip:nm+' '+k.slice(8,10)+'/'+k.slice(5,7),v:k>today?null:through(k)})})}
-        else if(liqPeriod==='month'){const dim=new Date(Y0,M0+1,0).getDate();items=[{tick:'',tip:'Awal bulan',v:before(dayKey(Y0,M0,1))}];for(let d=1;d<=dim;d++){const k=dayKey(Y0,M0,d);items.push({tick:(d===1||d%7===1)?String(d):'',tip:d+'/'+(M0+1),v:k>today?null:through(k)})}}
+        if(period==='today'){items=[{tick:'Awal',tip:'Awal hari',v:before(today)},{tick:'Hari ini',tip:'Hari ini',v:through(today)}]}
+        else if(period==='week'){const st=new Date(Y0,M0,D0-((now.getDay()+6)%7)),names=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];items=[{tick:'',tip:'Awal minggu',v:before(ymd(st))}];names.forEach((nm,i)=>{const k=dayKey(st.getFullYear(),st.getMonth(),st.getDate()+i);items.push({tick:nm,tip:nm+' '+k.slice(8,10)+'/'+k.slice(5,7),v:k>today?null:through(k)})})}
+        else if(period==='month'){const dim=new Date(Y0,M0+1,0).getDate();items=[{tick:'',tip:'Awal bulan',v:before(dayKey(Y0,M0,1))}];for(let d=1;d<=dim;d++){const k=dayKey(Y0,M0,d);items.push({tick:(d===1||d%7===1)?String(d):'',tip:d+'/'+(M0+1),v:k>today?null:through(k)})}}
         else{const names=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];items=[{tick:'',tip:'Awal tahun',v:before(dayKey(Y0,0,1))}];names.forEach((nm,m)=>{const k=dayKey(Y0,m+1,0);items.push({tick:nm,tip:nm+' '+Y0,v:m>M0?null:through(k)})})}
         lineChart(el,items);
-        const vals=items.filter(it=>it.v!==null).map(it=>it.v),sum=document.getElementById('liquidity-sum');
-        const box=document.getElementById('liquidity-pct');
+        const vals=items.filter(it=>it.v!==null).map(it=>it.v),sum=document.getElementById(ids.sum);
+        const box=document.getElementById(ids.pct);
         if(vals.length<2){sum.textContent='';box.innerHTML='';return}
         const first=vals[0],last=vals[vals.length-1],pc=pctOf(first,last),up=last>first,down=last<first,color=up?'#71d5a0':down?'#ffad9e':'#a5b5a8',arrow=up?'▲':down?'▼':'●';
-        sum.innerHTML=`<span style="color:${color};font-weight:600">${arrow} ${pctText(pc)}</span><span>Liquidity ${money.format(last)}</span><span>Awal periode ${money.format(first)}</span>`;
+        sum.innerHTML=`<span style="color:${color};font-weight:600">${arrow} ${pctText(pc)}</span><span>${ids.label||'Liquidity'} ${money.format(last)}</span><span>Awal periode ${money.format(first)}</span>`;
         const live=items.filter(it=>it.v!==null);box.innerHTML=live.slice(1).map((it,k)=>{const prev=live[k].v,c=pctOf(prev,it.v),col=it.v>prev?'#71d5a0':it.v<prev?'#ffad9e':'#a5b5a8';return `<div><span>${it.tip}</span><span>${money.format(it.v)}</span><b style="color:${col}">${pctText(c)}</b></div>`}).reverse().join('');
       }
+      function renderLiquidityChart(){renderTrend(liqRows,liqPeriod,{chart:'liquidity-chart',sum:'liquidity-sum',pct:'liquidity-pct'})}
       async function loadLiquiditySeries(){
         if(!db||!currentUser)return;
         const el=document.getElementById('liquidity-chart');let data,error;
@@ -436,7 +451,7 @@
         function hide(){ov.hidden=true;box.innerHTML='';document.body.style.overflow='';ptrs.clear()}
         function close(){if(ov.hidden)return;if(history.state&&history.state.zoom)history.back();else hide()}
         window.addEventListener('popstate',()=>{if(!ov.hidden)hide()});
-        document.addEventListener('click',e=>{const el=e.target.closest('#ledger-chart,#liquidity-chart,#catalog-chart,#admin-balance-chart,#admin-withdrawal-chart');if(!el||!el.querySelector('svg,.hbar'))return;open(el)});
+        document.addEventListener('click',e=>{const el=e.target.closest('#ledger-chart,#liquidity-chart,#catalog-chart,#catalog-value-chart,#admin-balance-chart,#admin-withdrawal-chart');if(!el||!el.querySelector('svg,.hbar'))return;open(el)});
         document.querySelectorAll('.chart-card').forEach(card=>{const t=card.querySelector('[id$="-chart"]');if(!t)return;card.style.position='relative';const b=document.createElement('button');b.type='button';b.className='zoom-open';b.textContent='⤢ Perbesar';b.setAttribute('aria-label','Perbesar grafik');b.addEventListener('click',()=>{if(t.querySelector('svg,.hbar'))open(t)});card.append(b)});
         ov.querySelector('.zoom-bar').addEventListener('click',e=>{const b=e.target.closest('button[data-z]');if(!b)return;const z=b.dataset.z;if(z==='close')close();else if(z==='reset')reset();else zoomAt(0,0,z==='in'?1.5:1/1.5)});
         document.addEventListener('keydown',e=>{if(!ov.hidden&&e.key==='Escape')close()});
