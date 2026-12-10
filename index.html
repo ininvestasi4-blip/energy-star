@@ -545,8 +545,8 @@
           return;
         }
         liquidityLoaded=true;
-        const income=BigInt(data.income||0),expense=BigInt(data.expense||0),net=income-expense;
-        document.getElementById('liquidity-net').textContent=money.format(net);
+        const income=BigInt(data.income||0),expense=BigInt(data.expense||0),net=income-expense,pool=await fetchPool();
+        document.getElementById('liquidity-net').textContent=money.format(pool?pool.net:net);
         loadLiquiditySeries();
         document.getElementById('liquidity-counts').textContent=Number(data.members||0).toLocaleString('id-ID')+' anggota · '+Number(data.transactions||0).toLocaleString('id-ID')+' transaksi';
         message.textContent='';message.hidden=true;
@@ -559,12 +559,13 @@
       }
       document.addEventListener('visibilitychange',()=>{if(!document.hidden&&currentUser&&liquidityTabActive())loadLiquidity(true)});
       new MutationObserver(()=>{if(currentUser&&liquidityTabActive())loadLiquidity(true)}).observe(document.getElementById('catatan-mining'),{attributes:true,attributeFilter:['class']});
+      async function fetchPool(){try{const {data,error}=await db.rpc('get_withdrawal_pool');if(error||!data)return null;const net=BigInt(data.income)-BigInt(data.expense),paid=BigInt(data.paid),open=BigInt(data.open);return{net:net-paid,available:net-paid-open}}catch{return null}}
       async function loadWithdrawals(){
         const isAdmin=currentProfile?.role==='admin',list=document.getElementById('withdrawal-list'),message=document.getElementById('withdrawal-message');
         const {data,error}=await db.from('mining_withdrawals').select('id,member_id,amount,status,note,created_at,reviewed_at,mining_profiles(email,full_name,payout_method,payout_provider,account_holder,account_number)').order('created_at',{ascending:false});
         if(error){list.replaceChildren();say(isAdmin?authMessage:message,'Fitur pencairan belum aktif ('+(error.message||error.code||'tanpa pesan')+'). Jalankan setup-pencairan.sql di Supabase.');return}
         const rows=data||[];memberReserved=new Map();for(const item of rows)if(item.status!=='rejected')memberReserved.set(item.member_id,(memberReserved.get(item.member_id)||0n)+BigInt(item.amount));const shown=isAdmin&&withdrawalFilter!=='all'?rows.filter(item=>withdrawalFilter==='open'?item.status==='pending'||item.status==='approved':item.status===withdrawalFilter):rows,reserved=rows.filter(item=>item.status!=='rejected').reduce((sum,item)=>sum+BigInt(item.amount),0n);
-        if(!isAdmin)document.getElementById('withdrawal-balance').textContent='Saldo tersedia untuk diajukan: '+money.format(currentLedgerNet-reserved);
+        if(!isAdmin){const pool=await fetchPool();document.getElementById('withdrawal-balance').textContent=pool?'Saldo tersedia (dari liquidity bersama): '+money.format(pool.available):'Saldo tersedia untuk diajukan: '+money.format(currentLedgerNet-reserved)}
         if(isAdmin){const pending=rows.filter(item=>item.status==='pending').length,approved=rows.filter(item=>item.status==='approved').reduce((sum,item)=>sum+BigInt(item.amount),0n);document.getElementById('withdrawal-balance').textContent=pending+' permintaan menunggu peninjauan.';document.getElementById('stat-pending').textContent=String(pending);document.getElementById('admin-withdrawal-count').textContent=pending?'· '+pending+' menunggu':'';document.getElementById('stat-approved').textContent=money.format(approved);const sum=status=>rows.filter(item=>item.status===status).reduce((total,item)=>total+Number(item.amount),0);hBars(document.getElementById('admin-withdrawal-chart'),[['pending','Menunggu admin'],['approved','Disetujui'],['paid','Sudah dibayar'],['rejected','Ditolak']].map(([status,label])=>({label,value:sum(status)})));renderMembers()}
         list.replaceChildren();if(!shown.length){const empty=document.createElement('div');empty.className='entry-empty';empty.textContent=isAdmin?'Tidak ada permintaan untuk filter ini.':'Belum ada permintaan pencairan dari akunmu.';list.append(empty);return}
         const statusText={pending:'Menunggu admin',approved:'Disetujui, menunggu pembayaran',rejected:'Ditolak',paid:'Sudah dibayar'};
@@ -577,7 +578,7 @@
           if(isAdmin&&item.status!=='rejected'&&item.status!=='paid'){
             const actions=document.createElement('div');actions.className='withdrawal-actions';const select=document.createElement('select');select.setAttribute('aria-label','Tindakan pencairan');
             const choices=item.status==='pending'?[['approved','Setujui'],['rejected','Tolak']]:[['paid','Tandai sudah dibayar']];for(const [value,label] of choices){const option=document.createElement('option');option.value=value;option.textContent=label;select.append(option)}
-            const save=document.createElement('button');save.type='button';save.textContent='Simpan';save.addEventListener('click',async()=>{save.disabled=true;const {error:updateError}=await db.from('mining_withdrawals').update({status:select.value,reviewed_at:new Date().toISOString(),reviewed_by:currentUser.id}).eq('id',item.id);save.disabled=false;if(updateError){say(authMessage,'Status permintaan belum bisa diperbarui.',false);return}say(authMessage,'Status permintaan pencairan diperbarui.',true);await loadWithdrawals()});actions.append(select,save);row.append(actions)
+            const save=document.createElement('button');save.type='button';save.textContent='Simpan';save.addEventListener('click',async()=>{save.disabled=true;const {error:updateError}=await db.from('mining_withdrawals').update({status:select.value,reviewed_at:new Date().toISOString(),reviewed_by:currentUser.id}).eq('id',item.id);save.disabled=false;if(updateError){say(authMessage,'Status permintaan belum bisa diperbarui.',false);return}say(authMessage,'Status permintaan pencairan diperbarui.',true);await loadWithdrawals();loadLiquidity(true)});actions.append(select,save);row.append(actions)
           }
           list.append(row);
         }
