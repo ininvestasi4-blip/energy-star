@@ -25,6 +25,11 @@
       body.signed-in .nav a[data-tab-link].active{background:#b9ef8122;color:var(--green)}
     }
     .wd-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}@media(max-width:760px){.wd-totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .settings-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}#signed-in{display:flex;align-items:center;gap:14px;flex-wrap:wrap}#signed-in[hidden]{display:none}#auth-logout{padding:10px 20px;border:1px solid var(--line);border-radius:999px;background:#1b2c22;color:#ffad9e;font:inherit;font-weight:700;cursor:pointer}
+    body.signed-in #akses:not(:has(.auth-message:not(:empty))){display:none}
+    .nav a .ni{display:inline-grid;place-items:center;width:26px;height:26px;margin-right:6px;border-radius:8px;background:#ffffff0d;font-size:14px;line-height:1}.nav a .nt{display:inline-grid}.nav a .nv{display:none;font-size:11px;font-weight:600;color:var(--muted)}.nav a.active .nv{color:var(--green)}
+    @media(min-width:1000px){body.signed-in .nav{flex:1}body.signed-in .nav a{display:flex;align-items:center;gap:12px}body.signed-in .nav a .ni{width:34px;height:34px;margin:0;font-size:17px;border-radius:10px}body.signed-in .nav a .nv:not(:empty){display:block}body.signed-in #nav-pengaturan{margin-top:auto}}
+    .settings-card summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;font-weight:700;font-size:14px;list-style:none}.settings-card summary::-webkit-details-marker{display:none}.notif-badge{min-width:24px;padding:3px 9px;border-radius:999px;background:#ffad9e;color:#2a0f0a;font-size:12px;font-weight:800;text-align:center}.notif-scroll{max-height:460px;overflow:auto;margin-top:12px}.entry-row.entry-new{border-color:var(--green);box-shadow:inset 3px 0 0 var(--green)}#nav-pengaturan.has-notif .ni{position:relative}#nav-pengaturan.has-notif .ni::after{content:'';position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;background:#ffad9e;border:2px solid #0b1511}
     [hidden]{display:none!important}.auth-extra{display:grid;gap:5px;color:var(--muted);font-size:11px;font-weight:700}.auth-extra input,.auth-extra select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#0b1511;color:var(--text);font:inherit}.cashflow{padding:25px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(150deg,#17271e,#101a14)}.cash-note{color:var(--muted);font-size:12px;margin:6px 0 20px}.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:17px}.total-card{padding:17px;border:1px solid var(--line);border-radius:15px;background:#101a14}.total-card span{display:block;color:var(--muted);font-size:11px}.total-card strong{display:block;margin-top:6px;font-size:clamp(16px,2.5vw,23px)}.total-card.balance strong{color:var(--green)}.entry-form{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:17px;border:1px solid var(--line);border-radius:15px;background:#101a14}.entry-field{display:grid;gap:5px}.entry-field.wide{grid-column:1/-1}.entry-field label{color:var(--muted);font-size:11px;font-weight:700}.entry-field input,.entry-field select,.entry-field textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#0b1511;color:var(--text);font:inherit}.entry-field textarea{min-height:72px;resize:vertical}.entry-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;grid-column:1/-1}.entry-list,.withdrawal-list{display:grid;gap:9px;margin-top:17px}.entry-row,.withdrawal-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:#101a14}.entry-main strong,.withdrawal-main strong{display:block;font-size:13px}.entry-main span,.withdrawal-main span{display:block;color:var(--muted);font-size:11px}.entry-amount{font-size:13px;font-weight:800;white-space:nowrap}.entry-amount.income{color:var(--mint)}.entry-amount.expense{color:#ffad9e}.entry-delete{border:1px solid var(--line);border-radius:9px;background:#19271e;color:var(--muted);padding:7px 9px;cursor:pointer}.entry-delete:hover{color:#ffad9e;border-color:#805047}.entry-empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px;font-size:12px}.entry-message{grid-column:1/-1;min-height:18px;color:#ffad9e;font-size:12px}.entry-message.ok{color:var(--mint)}.withdrawal-panel{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}.withdrawal-form{margin-top:12px}.withdrawal-status{padding:6px 9px;border:1px solid var(--line);border-radius:9px;color:var(--green);font-size:11px;font-weight:750}.withdrawal-actions{display:flex;gap:8px;align-items:center}.withdrawal-actions select{padding:8px;border:1px solid var(--line);border-radius:9px;background:#0b1511;color:var(--text)}.withdrawal-actions button{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#1b2c22;color:var(--text);cursor:pointer}.cashflow[hidden],.auth-card [hidden],#entry-member-field[hidden],#admin-members[hidden],#withdrawal-panel[hidden]{display:none!important}.auth-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px}.auth-form input{padding:11px;border:1px solid var(--line);border-radius:10px;background:#0b1511;color:var(--text);font:inherit}.auth-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}.auth-tools button,.text-button{border:0;background:none;color:var(--green);font:inherit;font-size:12px;cursor:pointer}.auth-message{min-height:20px;color:#ffad9e;font-size:12px;margin-top:10px}.auth-message.ok{color:var(--mint)}.admin-members{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}.admin-members h3{font-size:15px;margin:0 0 12px}.member-list{display:grid;gap:8px}.member-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}.member-row span{font-size:12px;overflow-wrap:anywhere}.member-row select{padding:8px;border:1px solid var(--line);border-radius:8px;background:#0b1511;color:var(--text)}.member-row button{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#1b2c22;color:var(--text);cursor:pointer}.member-field{grid-column:1/-1}
     @media(max-width:650px){.cashflow{padding:16px}.totals{grid-template-columns:1fr}.total-card{padding:13px}.entry-form,.auth-form{grid-template-columns:1fr}.entry-field.wide,.entry-tools,.entry-message{grid-column:auto}.entry-row{grid-template-columns:1fr auto}.entry-delete{grid-column:2;grid-row:1/3}.entry-amount{grid-column:2;grid-row:2;text-align:right}.withdrawal-row{grid-template-columns:1fr auto}.withdrawal-row .withdrawal-actions{grid-column:1/-1;justify-content:flex-end;flex-wrap:wrap}.auth-tools{align-items:flex-start;flex-direction:column}.member-row{grid-template-columns:1fr auto}.member-row button{grid-column:2}}
   </style>
@@ -66,7 +71,7 @@
 <body>
   <header class="wrap top">
     <a class="brand" href="#home"><img class="mark" src="energy-star-mining-wa.png" alt="" aria-hidden="true" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mark',textContent:'K'}))"><span>Energy Star<small>FREELANCE · ENERGY · MINING</small></span></a>
-    <nav class="nav" aria-label="Menu utama" id="main-nav" hidden><a href="#kerja" data-tab-link="kerja">Bidang &amp; cara kerja</a><a href="#mining" data-tab-link="mining">Catatan mining</a><a href="#katalog" data-tab-link="katalog">Katalog produk</a><a href="#pencairan" data-tab-link="pencairan" id="nav-pencairan" hidden>Pencairan</a><a href="#admin" data-tab-link="admin" class="admin-only" hidden>Admin</a></nav>
+    <nav class="nav" aria-label="Menu utama" id="main-nav" hidden><a href="#kerja" data-tab-link="kerja">Bidang &amp; cara kerja</a><a href="#mining" data-tab-link="mining">Catatan mining</a><a href="#katalog" data-tab-link="katalog">Katalog produk</a><a href="#pencairan" data-tab-link="pencairan" id="nav-pencairan" hidden>Pencairan</a><a href="#pengaturan" data-tab-link="pengaturan" id="nav-pengaturan">Pengaturan</a><a href="#admin" data-tab-link="admin" class="admin-only" hidden>Admin</a></nav>
   </header>
   <main>
     <section class="wrap hero gated-content" id="home" data-tab="kerja" hidden>
@@ -108,7 +113,7 @@
           <div class="entry-tools"><span class="cash-note">Masukkan jumlah Rupiah tanpa tanda titik atau koma.</span><button class="btn primary" type="submit">Simpan catatan</button></div>
           <div class="entry-message" id="entry-message" role="status"></div>
         </form>
-        <div class="entry-list" id="entry-list" aria-live="polite"></div>
+        <p class="cash-note">Riwayat pemasukan dan pengeluaran ada di <a href="#pengaturan" data-go-tab="pengaturan" style="color:var(--green)">Pengaturan → Notifikasi</a>.</p>
         <div class="withdrawal-panel" id="withdrawal-panel" hidden>
           <div class="section-head"><div><div class="kicker" id="withdrawal-kicker">Pencairan</div><h3 id="withdrawal-heading">Permintaan pencairan</h3></div><p id="withdrawal-summary">Ajukan pencairan dari saldo tersedia. Admin akan meninjau permintaan.</p></div>
           <p class="cash-note" id="withdrawal-balance">Saldo tersedia: Rp0</p>
@@ -164,7 +169,12 @@
     <section class="wrap section gated-content" id="tentang" data-tab="kerja" hidden>
       <div class="about"><div><div class="kicker">Tentang</div><h2>Energy Star Mining</h2></div><p>Energy Star Mining adalah identitas proyek freelance untuk bidang energi dan pertambangan. Halaman ini menjadi tempat memperkenalkan fokus kerja dan membuka ruang kolaborasi. Portofolio serta detail kontak dapat ditambahkan sesuai informasi yang ingin ditampilkan.</p></div>
     </section>
-    <section class="wrap section gated-content chat-dock" id="obrolan" data-tab="kerja mining" hidden>
+    <section class="wrap section gated-content" id="pengaturan" data-tab="pengaturan" hidden>
+      <div class="section-head"><div><div class="kicker">Akun</div><h2>Pengaturan.</h2></div><p>Kelola akunmu, keluar dari situs, dan buka obrolan.</p></div>
+      <div class="chart-card settings-card"><h3>⚙️ Akun</h3><div class="settings-row"><div id="signed-in" hidden><span id="signed-in-label"></span> <button class="text-button" id="auth-logout" type="button">Keluar</button></div></div></div>
+      <details class="chart-card settings-card" id="notif-details"><summary><span>🔔 Notifikasi pemasukan &amp; pengeluaran</span><span class="notif-badge" id="notif-badge" hidden>0</span></summary><p class="cash-note" style="margin:12px 0 0">Transaksi terbaru tampil di sini. Baris dengan garis hijau adalah yang baru sejak terakhir kamu membuka bagian ini.</p><div class="entry-list notif-scroll" id="entry-list" aria-live="polite"></div></details>
+    </section>
+    <section class="wrap section gated-content chat-dock" id="obrolan" data-tab="pengaturan" hidden>
       <details class="chat-compact" id="chat-details">
         <summary><span id="chat-summary-label">Obrolan</span><small>Pesan pribadi</small></summary>
         <div class="chat-shell solo">
@@ -191,7 +201,7 @@
           <label class="auth-extra" id="auth-account-number-field" hidden><span>Nomor rekening / e-wallet</span><input id="auth-account-number" type="text" inputmode="numeric" maxlength="40" autocomplete="off"></label>
           <button class="btn primary" id="auth-submit" type="submit">Masuk</button>
         </form>
-        <div class="auth-tools"><button class="text-button" id="auth-mode-toggle" type="button">Belum punya akun? Daftar anggota</button><div id="signed-in" hidden><span id="signed-in-label"></span> <button class="text-button" id="auth-logout" type="button">Keluar</button></div></div>
+        <div class="auth-tools"><button class="text-button" id="auth-mode-toggle" type="button">Belum punya akun? Daftar anggota</button></div>
         <div class="auth-message" id="auth-message" role="status"></div>
       </div>
     </section>
@@ -286,16 +296,27 @@
           card.append(body);list.append(card);
         }
       }
+      function notifKey(){return 'es-notif-seen-'+(currentUser?currentUser.id:'')}
+      function applyNotifCount(n,email){
+        const b=document.getElementById('notif-badge');b.textContent=String(n);b.hidden=!n;const nav=document.getElementById('nav-pengaturan');nav.classList.toggle('has-notif',n>0);
+        const nv=nav.querySelector('.nv');if(nv)nv.textContent=n?n+' notifikasi baru':(email||nv.textContent);
+      }
+      function updateNotif(data){
+        const latest=data.reduce((m,i)=>i.created_at>m?i.created_at:m,'');window.notifLatest=latest;let seen='';try{seen=localStorage.getItem(notifKey())||'';if(!seen){seen=latest||'0';localStorage.setItem(notifKey(),seen)}}catch(_){}
+        window.notifSeenAtLoad=seen||'9999';const n=seen?data.filter(i=>i.created_at>seen).length:0;applyNotifCount(document.getElementById('notif-details').open?0:n);
+      }
+      document.getElementById('notif-details').addEventListener('toggle',e=>{if(e.target.open&&window.notifLatest){try{localStorage.setItem(notifKey(),window.notifLatest)}catch(_){}applyNotifCount(0)}});
+      document.addEventListener('click',e=>{const a=e.target.closest('[data-go-tab]');if(!a)return;e.preventDefault();const l=document.querySelector('[data-tab-link="'+a.dataset.goTab+'"]');if(l)l.click()});
       async function loadEntries(){
         const query=db.from('mining_entries').select('id,member_id,entry_date,entry_type,amount,note,created_at,mining_profiles(email)').order('entry_date',{ascending:false}).order('created_at',{ascending:false});
         const {data,error}=await query;
         if(error){say(authMessage,'Catatan belum bisa dimuat. Periksa setup database dan izin akses.',false);return}
         memberNet=new Map();let income=0n,expense=0n;for(const item of data){const signed=item.entry_type==='income'?BigInt(item.amount):-BigInt(item.amount);memberNet.set(item.member_id,(memberNet.get(item.member_id)||0n)+signed);if(item.entry_type==='income')income+=BigInt(item.amount);else expense+=BigInt(item.amount)}
         currentLedgerNet=income-expense;document.getElementById('sum-income').textContent=money.format(income);document.getElementById('sum-expense').textContent=money.format(expense);document.getElementById('sum-balance').textContent=money.format(currentLedgerNet);
-        renderLedgerChart(data);const list=document.getElementById('entry-list');list.replaceChildren();
+        renderLedgerChart(data);updateNotif(data);const list=document.getElementById('entry-list');list.replaceChildren();
         if(!data.length){const empty=document.createElement('div');empty.className='entry-empty';empty.textContent=currentProfile.role==='admin'?'Belum ada catatan. Tambahkan pemasukan atau pengeluaran pertama.':'Belum ada catatan untuk akunmu.';list.append(empty);await loadWithdrawals();return}
         for(const item of data){
-          const row=document.createElement('article');row.className='entry-row';const main=document.createElement('div');main.className='entry-main';
+          const row=document.createElement('article');row.className='entry-row'+(item.created_at>(window.notifSeenAtLoad||'9999')?' entry-new':'');const main=document.createElement('div');main.className='entry-main';
           const title=document.createElement('strong');title.textContent=item.note|| (item.entry_type==='income'?'Pemasukan mining':'Pengeluaran mining');
           const profile=Array.isArray(item.mining_profiles)?item.mining_profiles[0]:item.mining_profiles;
           const detail=document.createElement('span');detail.textContent=item.entry_date+' · '+(item.entry_type==='income'?'Pemasukan':'Pengeluaran')+(currentProfile.role==='admin'&&profile?.email?' · '+profile.email:'');main.append(title,detail);
@@ -584,7 +605,7 @@
   </script>
   <script>
     (()=>{
-      const tabs=['kerja','mining','katalog','pencairan','admin'],secs=[...document.querySelectorAll('[data-tab]')],links=[...document.querySelectorAll('[data-tab-link]')];
+      const tabs=['kerja','mining','katalog','pencairan','admin','pengaturan'],secs=[...document.querySelectorAll('[data-tab]')],links=[...document.querySelectorAll('[data-tab-link]')];
       const idToTab={liquidity:'mining'};secs.forEach(el=>idToTab[el.id]=el.dataset.tab.split(' ')[0]);
       function show(tab){
         if(!tabs.includes(tab)||(document.querySelector('[data-tab-link="'+tab+'"]')||{}).hidden)tab='kerja';
@@ -606,5 +627,18 @@
       fromHash();
     })();
   </script>
+<script>
+(function(){
+  const icons={kerja:'⚡',mining:'📒',katalog:'🛍️',pencairan:'💸',admin:'🛡️',pengaturan:'⚙️'},val={};
+  document.querySelectorAll('#main-nav [data-tab-link]').forEach(a=>{const t=a.dataset.tabLink,label=a.textContent,i=document.createElement('span'),w=document.createElement('span'),v=document.createElement('small');i.className='ni';i.textContent=icons[t]||'•';i.setAttribute('aria-hidden','true');w.className='nt';v.className='nv';w.append(label,v);a.textContent='';a.append(i,w);val[t]=v});
+  function bind(sel,tab,fmt){const el=document.querySelector(sel);if(!el||!val[tab])return;const upd=()=>{val[tab].textContent=fmt(el)||''};new MutationObserver(upd).observe(el,{childList:true,characterData:true,subtree:true});upd()}
+  val.kerja.textContent='Layanan & cara kerja';
+  bind('#liquidity-net','mining',e=>e.textContent.trim()?'Liquidity '+e.textContent.trim():'');
+  bind('#catalog-list','katalog',e=>{const n=e.querySelectorAll('.catalog-card').length;return n?n+' produk':''});
+  bind('#wd-saldo','pencairan',e=>e.textContent.trim()?'Saldo '+e.textContent.trim():'');
+  bind('#stat-pending','admin',e=>{const t=e.textContent.trim();return t&&t!=='—'?t+' menunggu':''});
+  bind('#signed-in-label','pengaturan',e=>e.textContent.split(' · ')[0].trim());
+})();
+</script>
 </body>
 </html>
