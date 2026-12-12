@@ -461,7 +461,7 @@
       document.getElementById('pf-form').addEventListener('submit',async e=>{
         e.preventDefault();const msg=document.getElementById('pf-message'),btn=document.getElementById('pf-save'),v=id=>document.getElementById(id).value.trim();btn.disabled=true;say(msg,'Menyimpan...');
         const {error}=await db.rpc('update_my_profile',{p_full_name:v('pf-fullname'),p_bio:v('pf-biotext'),p_phone:v('pf-phone'),p_method:document.getElementById('pf-method').value,p_provider:v('pf-provider'),p_holder:v('pf-holder'),p_number:v('pf-number')});btn.disabled=false;
-        if(error){say(msg,error.code==='P0001'?error.message:'Profil belum tersimpan. Pastikan setup-profil-user.sql sudah dijalankan di Supabase.');return}
+        if(error){say(msg,error.code==='P0001'?error.message:'Profil belum tersimpan ('+(error.message||error.code||'tanpa pesan')+'). Pastikan setup-profil-user.sql sudah dijalankan di Supabase.');return}
         say(msg,'Profil tersimpan.',true);await loadProfile();
       });
       document.getElementById('pf-photo').addEventListener('change',async e=>{
