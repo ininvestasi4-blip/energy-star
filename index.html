@@ -221,7 +221,7 @@
         <div class="entry-message" id="pf-message" role="status"></div>
       </form>
       <details class="chart-card settings-card" style="margin-top:16px"><summary><span>🔒 Ubah kata sandi</span></summary>
-        <form class="entry-form" id="pf-pass-form" style="margin-top:12px"><div class="entry-field"><label for="pf-pass1">Kata sandi baru</label><input id="pf-pass1" type="password" minlength="8" autocomplete="new-password" required></div><div class="entry-field"><label for="pf-pass2">Ulangi kata sandi</label><input id="pf-pass2" type="password" minlength="8" autocomplete="new-password" required></div><div class="entry-tools"><span class="cash-note">Minimal 8 karakter.</span><button class="btn primary" type="submit">Ubah kata sandi</button></div><div class="entry-message" id="pf-pass-message" role="status"></div></form>
+        <form class="entry-form" id="pf-pass-form" style="margin-top:12px"><div class="entry-field wide"><label for="pf-pass0">Kata sandi lama</label><input id="pf-pass0" type="password" autocomplete="current-password" required></div><div class="entry-field"><label for="pf-pass1">Kata sandi baru</label><input id="pf-pass1" type="password" minlength="8" autocomplete="new-password" required></div><div class="entry-field"><label for="pf-pass2">Ulangi kata sandi</label><input id="pf-pass2" type="password" minlength="8" autocomplete="new-password" required></div><div class="entry-tools"><span class="cash-note">Minimal 8 karakter.</span><button class="btn primary" type="submit">Ubah kata sandi</button></div><div class="entry-message" id="pf-pass-message" role="status"></div></form>
       </details>
     </section>
     <section class="wrap section gated-content" id="pengaturan" data-tab="pengaturan" hidden>
@@ -473,10 +473,16 @@
         if(error){say(msg,'Foto belum tersimpan di profil.');return}say(msg,'Foto profil diperbarui.',true);await loadProfile();
       });
       document.getElementById('pf-pass-form').addEventListener('submit',async e=>{
-        e.preventDefault();const msg=document.getElementById('pf-pass-message'),a=document.getElementById('pf-pass1').value,b=document.getElementById('pf-pass2').value;
-        if(a.length<8){say(msg,'Kata sandi minimal 8 karakter.');return}if(a!==b){say(msg,'Kedua kata sandi tidak sama.');return}
-        const {error}=await db.auth.updateUser({password:a});if(error){say(msg,'Kata sandi belum bisa diubah: '+(error.message||'coba lagi'));return}
-        e.target.reset();say(msg,'Kata sandi berhasil diubah.',true);
+        e.preventDefault();const form=e.target,msg=document.getElementById('pf-pass-message'),btn=form.querySelector('button[type=submit]'),o=document.getElementById('pf-pass0').value,a=document.getElementById('pf-pass1').value,b=document.getElementById('pf-pass2').value,email=currentUser.email;
+        if(a.length<8){say(msg,'Kata sandi baru minimal 8 karakter.');return}if(a!==b){say(msg,'Kedua kata sandi baru tidak sama.');return}if(a===o){say(msg,'Kata sandi baru harus berbeda dari yang lama.');return}
+        const probe=()=>window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+        btn.disabled=true;say(msg,'Memeriksa kata sandi lama...');
+        const chk=await probe().auth.signInWithPassword({email,password:o});if(chk.error){btn.disabled=false;say(msg,'Kata sandi lama salah.');return}
+        say(msg,'Menyimpan kata sandi baru...');const up=await db.auth.updateUser({password:a});
+        if(up.error){btn.disabled=false;say(msg,'Kata sandi belum bisa diubah: '+(up.error.message||'coba lagi'));return}
+        const ver=await probe().auth.signInWithPassword({email,password:a});btn.disabled=false;
+        if(ver.error){say(msg,'Perubahan belum tersimpan di server. Keluar, masuk lagi, lalu coba sekali lagi.');return}
+        form.reset();say(msg,'Kata sandi berhasil diubah dan sudah diverifikasi. Pakai kata sandi baru saat masuk berikutnya.',true);
       });
       async function loadEntries(){
         loadProfile();
