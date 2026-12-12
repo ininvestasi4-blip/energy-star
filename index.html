@@ -94,8 +94,61 @@
     @media(max-width:760px){.chat-shell{grid-template-columns:1fr}.chat-people{grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);overflow-x:auto;max-height:none}.chat-bubble{max-width:90%}}
     @media(max-width:650px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.member-list .member-row{grid-template-columns:minmax(0,1fr) auto}.member-list .member-row .member-balance{text-align:right}.member-list .member-row button{grid-column:auto}}
   </style>
+  <style>
+    #intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#0f5a24 0,#06240f 55%,#02100a 100%);cursor:pointer;opacity:1;transition:opacity .7s ease,visibility .7s}
+    #intro.out{opacity:0;visibility:hidden}
+    #intro .wave{position:absolute;left:-20%;width:140%;height:34%;border-radius:50%;border-top:2px solid #7dff8a30;background:linear-gradient(180deg,#38c24a1f,transparent);animation:iw 7s ease-in-out infinite alternate}
+    #intro .wave.w1{top:22%;transform:rotate(-8deg)}#intro .wave.w2{top:48%;transform:rotate(6deg);animation-delay:-3s;animation-duration:9s}
+    @keyframes iw{from{translate:-3% 0}to{translate:3% 2%}}
+    #intro .p{position:absolute;border-radius:50%;background:#9dff7a;box-shadow:0 0 12px #9dff7a;opacity:0;animation:ip 4s ease-in-out infinite}
+    @keyframes ip{0%{opacity:0;transform:translateY(20px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-60px)}}
+    #intro .stage{position:relative;display:grid;justify-items:center;gap:22px}
+    #intro .halo{position:absolute;top:50%;left:50%;width:360px;height:360px;margin:-200px 0 0 -180px;border-radius:50%;background:radial-gradient(circle,#8dff5a66,transparent 65%);animation:ih 2.4s ease-in-out infinite alternate;opacity:0}
+    @keyframes ih{from{transform:scale(.85);opacity:.55}to{transform:scale(1.15);opacity:1}}
+    #intro .logo{width:min(46vw,210px);height:auto;position:relative;filter:drop-shadow(0 0 28px #8dff5a99);animation:il 1s cubic-bezier(.2,1.4,.4,1) both}
+    @keyframes il{from{opacity:0;transform:scale(.3) rotate(-14deg)}to{opacity:1;transform:none}}
+    #intro .k{transform-box:fill-box;transform-origin:50% 100%;animation:ik .7s .6s cubic-bezier(.2,1.2,.4,1) both}
+    @keyframes ik{from{opacity:0;transform:translateY(18px) scaleY(.4)}to{opacity:1;transform:none}}
+    #intro .wv{stroke-dasharray:130;stroke-dashoffset:130;animation:idr 1s 1.1s ease-out forwards}
+    @keyframes idr{to{stroke-dashoffset:0}}
+    #intro .star{transform-box:fill-box;transform-origin:center;animation:ist .6s 1.5s cubic-bezier(.2,1.6,.4,1) both,itw 1.6s 2.1s ease-in-out infinite}
+    @keyframes ist{from{opacity:0;transform:scale(0) rotate(-120deg)}to{opacity:1;transform:none}}
+    @keyframes itw{0%,100%{transform:scale(1)}50%{transform:scale(1.35) rotate(18deg)}}
+    #intro .shine{animation:ish 1.4s 1.9s ease-in-out both}
+    @keyframes ish{from{transform:translateX(-120px)}to{transform:translateX(260px)}}
+    #intro .name{text-align:center;color:#e9ffe0;font-weight:800;font-size:20px;letter-spacing:-.3px;animation:iu .8s 1.8s ease both}
+    #intro .name small{display:block;margin-top:4px;color:#9fd69a;font-size:10px;letter-spacing:2.4px;font-weight:700}
+    @keyframes iu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+    #intro .bar{width:140px;height:3px;border-radius:3px;background:#ffffff1c;overflow:hidden;animation:iu .6s 2s ease both}
+    #intro .bar i{display:block;height:100%;width:0;background:#b8ee82;animation:ib 1.5s 2.1s linear forwards}
+    @keyframes ib{to{width:100%}}
+    #intro .skip{position:absolute;right:16px;bottom:16px;padding:7px 14px;border:1px solid #ffffff30;border-radius:999px;background:#00000033;color:#cfe8cb;font:inherit;font-size:12px;cursor:pointer}
+    body.intro-on{overflow:hidden}
+    @media(prefers-reduced-motion:reduce){#intro *{animation-duration:.01s!important;animation-delay:0s!important}}
+  </style>
 </head>
-<body>
+<body class="intro-on">
+  <div id="intro" role="presentation" aria-label="Intro Energy Star Mining">
+    <div class="wave w1"></div><div class="wave w2"></div>
+    <div class="stage">
+      <div class="halo"></div>
+      <svg class="logo" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="itile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4ff98"/><stop offset="1" stop-color="#7fdc45"/></linearGradient>
+          <clipPath id="iclip"><rect x="12" y="12" width="176" height="176" rx="44"/></clipPath>
+        </defs>
+        <rect x="12" y="12" width="176" height="176" rx="44" fill="url(#itile)"/>
+        <g clip-path="url(#iclip)"><rect class="shine" x="-60" y="0" width="40" height="200" fill="#ffffff" opacity=".35" transform="skewX(-18)"/></g>
+        <path class="k" d="M58 46H88V92L134 46H170L114 101L172 156H134L88 111V156H58Z" fill="#0d2e16"/>
+        <path class="wv" d="M32 152q14-12 28 0t28 0t28 0" fill="none" stroke="#1d7a5a" stroke-width="5" stroke-linecap="round"/>
+        <path class="wv" d="M44 166q12-10 24 0t24 0t24 0" fill="none" stroke="#1d7a5a" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+        <path class="star" d="M158 22l4.4 9.2 10 1.2-7.4 6.9 2 10-9-5-9 5 2-10-7.4-6.9 10-1.2z" fill="#ffe58a" stroke="#fff6c4" stroke-width="1.2"/>
+      </svg>
+      <div class="name">Energy Star Mining<small>FREELANCE · ENERGY · MINING</small></div>
+      <div class="bar"><i></i></div>
+    </div>
+    <button class="skip" type="button" id="intro-skip">Lewati ›</button>
+  </div>
   <header class="wrap top">
     <a class="brand" href="#home"><img class="mark" src="energy-star-mining-wa.png" alt="" aria-hidden="true" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mark',textContent:'K'}))"><span>Energy Star<small>FREELANCE · ENERGY · MINING</small></span></a>
     <nav class="nav" aria-label="Menu utama" id="main-nav" hidden><a href="#kerja" data-tab-link="kerja">Bidang &amp; cara kerja</a><a href="#mining" data-tab-link="mining">Catatan mining</a><a href="#katalog" data-tab-link="katalog">Katalog produk</a><a href="#pencairan" data-tab-link="pencairan" id="nav-pencairan" hidden>Pencairan</a><a href="#profil" data-tab-link="profil" id="nav-profil">Profil</a><a href="#pengaturan" data-tab-link="pengaturan" id="nav-pengaturan">Pengaturan</a><a href="#admin" data-tab-link="admin" class="admin-only" hidden>Admin</a></nav>
@@ -823,6 +876,17 @@
   bind('#stat-pending','admin',e=>{const t=e.textContent.trim();return t&&t!=='—'?t+' menunggu':''});
   bind('#pf-name','profil',e=>e.textContent.trim());
   bind('#signed-in-label','pengaturan',e=>e.textContent.split(' · ')[0].trim());
+})();
+</script>
+<script>
+(()=>{
+  const el=document.getElementById('intro');if(!el)return;
+  const end=()=>{if(el.dataset.done)return;el.dataset.done='1';el.classList.add('out');document.body.classList.remove('intro-on');setTimeout(()=>el.remove(),800)};
+  let seen=false;try{seen=sessionStorage.getItem('es-intro')==='1';sessionStorage.setItem('es-intro','1')}catch(_){}
+  if(seen){el.remove();document.body.classList.remove('intro-on');return}
+  for(let i=0;i<26;i++){const p=document.createElement('i');p.className='p';const s=2+Math.random()*4;p.style.cssText='width:'+s+'px;height:'+s+'px;left:'+Math.random()*100+'%;top:'+(30+Math.random()*65)+'%;animation-delay:'+(Math.random()*3.5).toFixed(2)+'s;animation-duration:'+(3+Math.random()*3).toFixed(2)+'s';el.insertBefore(p,el.firstChild)}
+  el.addEventListener('click',end);
+  setTimeout(end,4200);
 })();
 </script>
 </body>
