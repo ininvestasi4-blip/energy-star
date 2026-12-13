@@ -290,7 +290,7 @@
     <section class="wrap section gated-content" id="pengaturan" data-tab="pengaturan" hidden>
       <div class="section-head"><div><div class="kicker">Akun</div><h2>Pengaturan.</h2></div><p>Kelola akunmu, keluar dari situs, dan buka obrolan.</p></div>
       <div class="chart-card settings-card"><h3>⚙️ Akun</h3><div class="settings-row"><div id="signed-in" hidden><span id="signed-in-label"></span> <button class="text-button" id="auth-logout" type="button">Keluar</button></div></div></div>
-      <div class="chart-card settings-card" id="install-card"><h3>📲 Pasang aplikasi</h3><p class="cash-note" id="install-text" style="margin:8px 0 12px">Pasang Energy Star di layar utama HP supaya terbuka seperti aplikasi, tanpa bilah alamat browser.</p><button class="btn primary" id="install-btn" type="button" hidden>Pasang aplikasi</button></div>
+      <div class="chart-card settings-card" id="install-card"><h3>📲 Pasang aplikasi</h3><p class="cash-note" id="install-text" style="margin:8px 0 12px">Pasang Energy Star di layar utama HP supaya terbuka seperti aplikasi, tanpa bilah alamat browser.</p><button class="btn primary" id="install-btn" type="button">📲 Unduh / pasang aplikasi</button></div>
       <details class="chart-card settings-card" id="notif-details"><summary><span>🔔 Notifikasi pemasukan &amp; pengeluaran</span><span class="notif-badge" id="notif-badge" hidden>0</span></summary><p class="cash-note" style="margin:12px 0 0">Transaksi terbaru tampil di sini. Baris dengan garis hijau adalah yang baru sejak terakhir kamu membuka bagian ini.</p><div class="entry-list notif-scroll" id="entry-list" aria-live="polite"></div></details>
     </section>
     <section class="wrap section gated-content chat-dock" id="obrolan" data-tab="pengaturan" hidden>
@@ -901,11 +901,17 @@
 (function(){
   if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
   const txt=document.getElementById('install-text'),btn=document.getElementById('install-btn'),ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let deferred=null;
-  if(standalone){txt.textContent='Aplikasi sudah terpasang dan sedang dibuka dari layar utama.';return}
+  if(standalone){txt.textContent='Aplikasi sudah terpasang dan sedang dibuka dari layar utama.';btn.hidden=true;return}
   if(ios)txt.textContent='Di iPhone/iPad: buka situs ini di Safari, ketuk tombol Bagikan (kotak dengan panah ke atas), lalu pilih "Tambahkan ke Layar Utama".';
-  else txt.textContent='Di Android: ketuk tombol di bawah. Kalau tidak muncul, buka menu ⋮ di Chrome lalu pilih "Pasang aplikasi" atau "Tambahkan ke layar utama".';
+  else txt.textContent='Ketuk tombol di bawah untuk memasang Energy Star sebagai aplikasi di perangkatmu.';
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;btn.hidden=false;txt.textContent='Pasang Energy Star di layar utama HP supaya terbuka seperti aplikasi, tanpa bilah alamat browser.'});
-  btn.addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;btn.hidden=true});
+  btn.addEventListener('click',async()=>{
+    if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;return}
+    txt.textContent='Memeriksa berkas aplikasi...';const miss=[];
+    for(const f of ['manifest.webmanifest','sw.js','icon-192.png','icon-512.png']){try{const r=await fetch(f,{cache:'no-store'});if(!r.ok)miss.push(f)}catch(e){miss.push(f)}}
+    if(miss.length){txt.textContent='Aplikasi belum bisa dipasang karena berkas ini belum ditemukan di situs: '+miss.join(', ')+'. Unggah berkas itu ke repo GitHub, di folder yang sama dengan index.html, lalu muat ulang halaman.';return}
+    txt.textContent=ios?'Di iPhone/iPad: buka situs ini di Safari, ketuk tombol Bagikan (kotak dengan panah ke atas), lalu pilih "Tambahkan ke Layar Utama".':'Berkas lengkap, tetapi browser belum menawarkan pemasangan otomatis. Android: menu ⋮ di Chrome lalu "Pasang aplikasi" atau "Tambahkan ke layar utama". Komputer (Chrome/Edge): klik ikon pasang di ujung kanan bilah alamat, atau menu ⋮/··· lalu "Instal Energy Star". Kalau baru saja mengunggah berkas, tutup tab ini dan buka lagi.';
+  });
   window.addEventListener('appinstalled',()=>{btn.hidden=true;txt.textContent='Aplikasi berhasil dipasang.'});
 })();
 </script>
