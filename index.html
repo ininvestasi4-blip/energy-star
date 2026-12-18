@@ -186,6 +186,38 @@
     @media(max-width:520px){.lb-row{grid-template-columns:40px auto 1fr auto;gap:9px;padding:10px}.lb-rank{font-size:15px}.lb-podium{gap:7px}.tier-row{grid-template-columns:auto 1fr;}.tier-chip{grid-column:1/-1;justify-self:start}}
     @media(prefers-reduced-motion:reduce){.rk-av,.rk-spark,.rk-crown,.lb-pod,.lb-row,.lb-row::after,.lb-me,.lb-rank,.tier-row{animation:none!important}.fr-elite{box-shadow:0 0 14px #f5c54288}}
   </style>
+<style>
+    /* Kotak ringkasan di atas tingkatan level (Profil) */
+    .pfs-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .pfs{position:relative;display:flex;align-items:center;gap:12px;padding:16px 14px;overflow:hidden;border-radius:18px;border:1px solid var(--line);background:linear-gradient(150deg,var(--pa,#1b2c22),#101a14 72%);transition:transform .2s,border-color .2s,box-shadow .2s}
+    .pfs::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--pc),transparent)}
+    .pfs::after{content:"";position:absolute;right:-28px;top:-28px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,var(--pc),transparent 70%);opacity:.2;pointer-events:none}
+    .pfs:hover{transform:translateY(-3px);border-color:var(--pc);box-shadow:0 10px 26px #0007}
+    .pfs-ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:23px;background:#ffffff12;border:1px solid #ffffff24;box-shadow:0 0 16px #0006 inset}
+    .pfs-tx{min-width:0;position:relative}
+    .pfs .pfs-tx span{display:block;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);font-weight:700}
+    .pfs .pfs-tx strong{display:block;margin-top:2px;font-size:clamp(15px,1.75vw,19px);line-height:1.25;color:var(--pc);overflow-wrap:anywhere}
+    .pfs .pfs-tx small{display:block;margin-top:3px;font-size:10.5px;color:var(--muted)}
+    .pfs-saldo{--pc:#b8ee82;--pa:#223a2a}.pfs-masuk{--pc:#71d5a0;--pa:#1b3a30}.pfs-laku{--pc:#f3d36b;--pa:#3a3320}.pfs-cair{--pc:#7cc4ff;--pa:#1c3045}
+    @media(max-width:900px){.pfs-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:420px){.pfs{padding:13px 11px;gap:9px}.pfs-ic{width:38px;height:38px;font-size:19px}}
+    @media(prefers-reduced-motion:reduce){.pfs{transition:none}.pfs:hover{transform:none}}
+  </style>
+<style>
+    /* Isi baris tingkatan level */
+    .tier-row small.tier-line{margin-top:3px;font-size:12px}
+    .tier-row small.tier-perk{color:#d3e6cf}
+    .tier-bar{height:7px;border-radius:999px;background:#ffffff14;overflow:hidden;margin-top:10px;max-width:300px}
+    .tier-bar i{display:block;height:100%;width:0;border-radius:999px;transition:width 1.1s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 10px #ffffff33}
+    .tier-row small.tier-prog{margin-top:6px;font-size:11.5px;font-weight:600;color:var(--green)}
+    .tier-row.lock small.tier-prog{color:var(--muted);font-weight:500}
+    .tier-row small.tier-ok{color:var(--mint)}
+  </style>
+<style>
+    .tier-row small.tier-fr{display:flex;align-items:center;gap:9px;position:relative}
+    .tier-fr .tier-mini{flex:none;box-shadow:none}
+    .tier-fr .tier-spark{position:static;font-size:13px}
+  </style>
 </head>
 <body class="intro-on">
   <div id="intro" role="presentation" aria-label="Intro Energy Star Mining">
@@ -332,7 +364,7 @@
         <div class="pf-meter"><span id="pf-complete-label">Kelengkapan profil</span><div class="pf-bar"><i id="pf-complete" style="width:0%"></i></div></div>
         <div class="pf-meter" id="pf-level-wrap"><span id="pf-level-label">Level</span><div class="pf-bar"><i id="pf-level" style="width:0%"></i></div><div class="cash-note" style="margin:6px 0 0">Pemula 0–30 · Aktif 31–100 · Terpercaya 101–1.000 · Elite 1.001 ke atas (jumlah pesanan laku)</div></div>
       </div>
-      <div class="cat-totals" style="margin-top:16px" aria-live="polite"><article class="total-card"><span id="pf-s1l">Saldo</span><strong id="pf-s1">Rp0</strong></article><article class="total-card"><span>Total pemasukan</span><strong id="pf-s2">Rp0</strong></article><article class="total-card"><span>Pesanan (laku)</span><strong id="pf-s3">0</strong></article><article class="total-card"><span>Sudah dicairkan</span><strong id="pf-s4">Rp0</strong></article></div>
+      <div class="cat-totals pfs-row" style="margin-top:16px" aria-live="polite"><article class="total-card pfs pfs-saldo"><i class="pfs-ic" aria-hidden="true">💰</i><div class="pfs-tx"><span id="pf-s1l">Saldo</span><strong id="pf-s1">Rp0</strong><small>Siap diajukan pencairan</small></div></article><article class="total-card pfs pfs-masuk"><i class="pfs-ic" aria-hidden="true">📈</i><div class="pfs-tx"><span>Total pemasukan</span><strong id="pf-s2">Rp0</strong><small>Seluruh hasil mining</small></div></article><article class="total-card pfs pfs-laku"><i class="pfs-ic" aria-hidden="true">🛒</i><div class="pfs-tx"><span>Pesanan (laku)</span><strong id="pf-s3">0</strong><small>Menentukan level &amp; peringkat</small></div></article><article class="total-card pfs pfs-cair"><i class="pfs-ic" aria-hidden="true">🏦</i><div class="pfs-tx"><span>Sudah dicairkan</span><strong id="pf-s4">Rp0</strong><small>Sudah dibayar admin</small></div></article></div>
       <div class="chart-card settings-card" id="pf-tiers" style="margin-top:16px"><h3>🏅 Tingkatan level &amp; bingkai</h3><p class="cash-note" style="margin:6px 0 0">Naikkan level dengan menambah pesanan laku. Setiap level membuka bingkai foto profil yang berbeda (pratinjau memakai fotomu).</p><div class="pf-rankline" id="pf-rankline"></div><div class="tier-list" id="pf-tier-list"></div></div>
       <p class="cash-note" id="pf-setup-note" hidden>Fitur profil lengkap belum aktif. Admin perlu menjalankan setup-profil-user.sql di Supabase.</p>
       <form class="entry-form" id="pf-form" style="margin-top:16px">
@@ -904,7 +936,7 @@
         document.getElementById('withdrawal-form').reset();say(document.getElementById('withdrawal-message'),'Permintaan tercatat. Admin akan meninjau; uang tidak dikirim otomatis.',true);await loadWithdrawals();
       });
       /* ===== Papan peringkat & tingkatan level ===== */
-      const LB_TIERS=[{n:'Pemula',min:0,max:30,range:'0–30 pesanan laku',frame:'Bingkai emas tipis'},{n:'Aktif',min:31,max:100,range:'31–100 pesanan laku',frame:'Bingkai perak-biru berkilau'},{n:'Terpercaya',min:101,max:1000,range:'101–1.000 pesanan laku',frame:'Bingkai ruby berputar'},{n:'Elite',min:1001,max:null,range:'1.001 pesanan laku ke atas',frame:'Bingkai emas berputar, aura, dan bintang'}];
+      const LB_TIERS=[{n:'Pemula',min:0,max:30,range:'0–30 pesanan laku',frame:'Bingkai emas tipis',perk:'Mulai kumpulkan pesanan laku dan masuk papan peringkat',tc:'#f3d36b'},{n:'Aktif',min:31,max:100,range:'31–100 pesanan laku',frame:'Bingkai perak-biru berkilau',perk:'Baris peringkat bertepi perak-biru dan lencana level Aktif',tc:'#9bb8e0'},{n:'Terpercaya',min:101,max:1000,range:'101–1.000 pesanan laku',frame:'Bingkai ruby berputar',perk:'Baris peringkat bernuansa ruby dan lencana Terpercaya',tc:'#e8657a'},{n:'Elite',min:1001,max:null,range:'1.001 pesanan laku ke atas',frame:'Bingkai emas berputar, aura, dan bintang',perk:'Efek kilau emas di papan peringkat dan lencana Elite',tc:'#ffd966'}];
       const LV_ICON={Pemula:()=>'⭐',Aktif:()=>pfGem('#b7cdea','#7e9cc8'),Terpercaya:()=>pfGem('#e0405a','#8f1228'),Elite:()=>pfGem('#ffe27a','#d49a12')};
       let lbRows=null,lbSig='',lbBusy=false,lbTimer=null,lbFilter='all',pfState={name:'',avatar:'',laku:0,admin:false,lvl:'Pemula'};
       const gid=id=>document.getElementById(id),lvCls=n=>'fr-'+n.toLowerCase();
@@ -924,8 +956,11 @@
         LB_TIERS.forEach((t,i)=>{
           const reached=!s.admin&&s.laku>=t.min,cur=reached&&(t.max===null||s.laku<=t.max),done=reached&&!cur;
           const row=mk('div','tier-row'+(cur?' cur':'')+(!s.admin&&!reached?' lock':'')),txt=mk('div'),head=mk('strong');row.style.animationDelay=i*90+'ms';head.append(lvBadge(t.n));
-          txt.append(head,mk('small','',t.range),mk('small','','🖼️ '+t.frame));
-          row.append(mkAvatar(s.avatar,s.name||'?',t.n,52),txt,mk('span','tier-chip '+(cur?'now':done?'ok':''),s.admin?'Info':cur?'Level kamu':done?'Tercapai ✓':'🔒 '+numID(t.min-s.laku)+' lagi'));box.append(row);
+          txt.append(head,mk('small','tier-line','🎯 '+t.range),(()=>{const l=mk('small','tier-line tier-fr'),m=mk('span','rk-av '+lvCls(t.n)+' tier-mini');m.style.setProperty('--sz','22px');m.style.setProperty('--fw','3px');l.append(m,document.createTextNode(t.frame));if(t.n==='Elite')l.append(mk('span','rk-spark tier-spark','✦'));return l})(),mk('small','tier-line tier-perk','✨ '+t.perk));
+          if(cur&&!s.admin){const nx=LB_TIERS[i+1],span=nx?nx.min-t.min:1,got=s.laku-t.min,bar=mk('div','tier-bar'),fl=mk('i');fl.style.background=t.tc;fl.dataset.w=nx?Math.max(3,Math.round(got/span*100)):100;bar.append(fl);txt.append(bar,mk('small','tier-prog',nx?numID(s.laku)+' pesanan laku · '+numID(nx.min-s.laku)+' lagi menuju '+nx.n:numID(s.laku)+' pesanan laku · level tertinggi 👑'));requestAnimationFrame(()=>requestAnimationFrame(()=>{fl.style.width=fl.dataset.w+'%'}))}
+          else if(done)txt.append(mk('small','tier-prog tier-ok','✓ Level ini sudah kamu lewati'));
+          else if(!s.admin)txt.append(mk('small','tier-prog','🔒 Butuh '+numID(t.min-s.laku)+' pesanan laku lagi untuk membuka'));
+          row.append(mkAvatar(s.avatar,s.name||'?',t.n,58),txt,mk('span','tier-chip '+(cur?'now':done?'ok':''),s.admin?'Info':cur?'Level kamu':done?'Tercapai ✓':'🔒 '+numID(t.min-s.laku)+' lagi'));box.append(row);
         });
       }
       function renderMyRank(){
@@ -1047,6 +1082,24 @@
     txt.textContent=ios?'Di iPhone/iPad: buka situs ini di Safari, ketuk tombol Bagikan (kotak dengan panah ke atas), lalu pilih "Tambahkan ke Layar Utama".':'Berkas lengkap, tetapi browser belum menawarkan pemasangan otomatis. Android: menu ⋮ di Chrome lalu "Pasang aplikasi" atau "Tambahkan ke layar utama". Komputer (Chrome/Edge): klik ikon pasang di ujung kanan bilah alamat, atau menu ⋮/··· lalu "Instal Energy Star". Kalau baru saja mengunggah berkas, tutup tab ini dan buka lagi.';
   });
   window.addEventListener('appinstalled',()=>{btn.hidden=true;txt.textContent='Aplikasi berhasil dipasang.'});
+})();
+</script>
+<script>
+/* Angka pada kotak ringkasan Profil naik perlahan saat data dimuat */
+(function(){
+  var fmt=new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ['pf-s1','pf-s2','pf-s3','pf-s4'].forEach(function(id){
+    var el=document.getElementById(id);if(!el)return;var busy=false,last=el.textContent;
+    new MutationObserver(function(){
+      if(busy)return;var t=el.textContent;if(t===last)return;last=t;
+      var money=/Rp/.test(t),neg=/^[-\u2212\u2013]/.test(t.trim()),n=parseInt(t.replace(/\D/g,''),10);
+      if(reduce||!isFinite(n)||n<2||(!money&&!/^\d+$/.test(t.trim())))return;
+      var t0=performance.now();busy=true;
+      (function tick(now){var p=Math.min(1,(now-t0)/900),v=Math.round(n*(1-Math.pow(1-p,3)));
+        el.textContent=money?(neg?'-':'')+fmt.format(v):String(v);
+        if(p<1)requestAnimationFrame(tick);else{el.textContent=t;busy=false}})(t0);
+    }).observe(el,{childList:true,characterData:true,subtree:true});
+  });
 })();
 </script>
 </body>
