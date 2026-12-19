@@ -218,6 +218,18 @@
     .tier-fr .tier-mini{flex:none;box-shadow:none}
     .tier-fr .tier-spark{position:static;font-size:13px}
   </style>
+<style>
+    /* Auto Beli */
+    #autobuy-card h3{padding-right:0}
+    .ab-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
+    .ab-row .entry-field{flex:1;min-width:170px}
+    .ab-log{display:grid;gap:8px;margin-top:14px}
+    .ab-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#101a14;font-size:12px}
+    .ab-item small{color:var(--muted)}
+    .ab-ok{color:var(--mint)}.ab-bad{color:#ffad9e}.ab-wait{color:#f3d36b}
+    .ab-state{display:inline-block;margin-left:8px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;font-size:11px;font-weight:700;vertical-align:middle}
+    .ab-state.on{color:#0b150f;background:var(--green);border-color:var(--green)}
+  </style>
 </head>
 <body class="intro-on">
   <div id="intro" role="presentation" aria-label="Intro Energy Star Mining">
@@ -312,6 +324,7 @@
         <div class="cat-totals" aria-live="polite"><article class="total-card"><span>Produk tampil</span><strong id="cat-sum-active">0</strong></article><article class="total-card"><span>Total stok</span><strong id="cat-sum-stock">0</strong></article><article class="total-card"><span>Nilai stok</span><strong id="cat-sum-value">Rp0</strong></article><article class="total-card"><span id="cat-sum-orders-label">Pesanan</span><strong id="cat-sum-orders">0</strong></article></div>
         <div class="cat-totals three"><article class="total-card"><span>Nilai laku (+)</span><strong id="cv-laku">Rp0</strong></article><article class="total-card"><span>Nilai gagal (−)</span><strong id="cv-gagal">Rp0</strong></article><article class="total-card balance"><span>Value katalog</span><strong id="cv-net">Rp0</strong></article></div>
         <p class="cash-note">Ketentuan: pesanan anggota dinilai admin. <b>Laku = +nilai pesanan</b>, <b>Gagal = −nilai pesanan</b> (stok kembali). Menunggu, diproses, dan dibatalkan belum dihitung. Hanya pesanan Rupiah.</p>
+        <div class="chart-card" id="autobuy-card" hidden><h3>⚡ Auto Beli<span class="ab-state" id="autobuy-state">Nonaktif</span></h3><p class="cash-note" id="autobuy-desc" style="margin:8px 0 0"></p><div class="ab-row" id="autobuy-form"><div class="entry-field"><label for="autobuy-max">Harga maksimal per produk (Rp)</label><input id="autobuy-max" type="number" min="1" step="1" inputmode="numeric" placeholder="Contoh: 100000"></div><button class="btn primary" id="autobuy-toggle" type="button">Aktifkan Auto Beli</button><button class="btn" id="autobuy-save" type="button" hidden>Simpan harga</button></div><div class="entry-message" id="autobuy-msg" role="status"></div><div class="ab-log" id="autobuy-log"></div></div>
         <div class="chart-card"><h3>Grafik value katalog</h3><div class="liq-tabs" id="catalog-value-tabs"><button type="button" data-period="today">Hari ini</button><button type="button" data-period="week">Minggu ini</button><button type="button" data-period="month" class="active">Bulan ini</button><button type="button" data-period="year">Tahun ini</button></div><div id="catalog-value-chart"></div><div class="chart-legend"><span><i style="background:#71d5a0"></i>Naik (laku)</span><span><i style="background:#ffad9e"></i>Turun (gagal)</span><span><i style="background:#a5b5a8"></i>Titik awal</span></div><div class="liq-sum" id="catalog-value-sum"></div><div class="liq-pct" id="catalog-value-pct"></div></div>
         <div class="cat-toolbar" style="margin-top:18px"><input id="catalog-search" type="search" placeholder="Cari produk…" aria-label="Cari produk"><select id="catalog-sort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="cheap">Harga termurah</option><option value="pricey">Harga termahal</option><option value="stock">Stok terbanyak</option></select></div><div class="cat-chips" id="catalog-chips"></div>
         <form class="entry-form catalog-form" id="catalog-form" hidden>
@@ -560,8 +573,42 @@
       }
       document.getElementById('ps-back').addEventListener('click',()=>{if(psState&&psState.step==='confirm'){psState.step='detail';psState.error='';psRender()}else psClose()});
       document.addEventListener('keydown',e=>{if(e.key==='Escape'&&psState&&document.getElementById('zoom-overlay').hidden)psClose()});
+      const AB_RES={berhasil:['✓ Pesanan dibuat otomatis','ab-ok'],habis:['Stok habis sebelum giliranmu','ab-bad'],harga:['Harga di atas batas maksimalmu','ab-wait'],error:['Gagal diproses, hubungi admin','ab-bad']};
+      let abState={active:false,max:0};
+      async function loadAutoBuy(){
+        const card=document.getElementById('autobuy-card');if(!card||!db||!currentUser||!currentProfile)return;
+        const admin=currentProfile.role==='admin',desc=document.getElementById('autobuy-desc'),form=document.getElementById('autobuy-form'),logEl=document.getElementById('autobuy-log'),state=document.getElementById('autobuy-state');
+        if(admin){
+          const {data,error}=await db.from('mining_auto_buy').select('member_id').eq('is_active',true);
+          if(error){card.hidden=true;return}
+          card.hidden=false;form.hidden=true;state.hidden=true;logEl.replaceChildren();
+          desc.textContent=data.length+' anggota mengaktifkan Auto Beli. Saat produk ditampilkan ke anggota, sistem membuat pesanan otomatis (1 unit per anggota) sesuai urutan siapa yang mengaktifkan lebih dulu, sampai stok habis.';return;
+        }
+        const r=await db.from('mining_auto_buy').select('is_active,max_price,activated_at').eq('member_id',currentUser.id).maybeSingle();
+        if(r.error){card.hidden=true;return}
+        abState={active:Boolean(r.data&&r.data.is_active),max:r.data?Number(r.data.max_price):0};
+        card.hidden=false;form.hidden=false;state.hidden=false;state.textContent=abState.active?'Aktif':'Nonaktif';state.classList.toggle('on',abState.active);
+        const maxEl=document.getElementById('autobuy-max');if(document.activeElement!==maxEl)maxEl.value=abState.max>0?String(abState.max):'';
+        document.getElementById('autobuy-toggle').textContent=abState.active?'Matikan Auto Beli':'Aktifkan Auto Beli';document.getElementById('autobuy-save').hidden=!abState.active;
+        desc.textContent=abState.active?'Auto Beli aktif sejak '+stampID(r.data.activated_at)+'. Saat produk baru ditampilkan, pesanan 1 unit dibuat otomatis untukmu selama harganya tidak melebihi batasmu dan stok masih ada. Urutan: siapa yang mengaktifkan lebih dulu.':'Aktifkan supaya pesanan 1 unit dibuat otomatis saat produk baru ditampilkan, selama harga tidak melebihi batasmu. Stok terbatas, urutan berdasarkan siapa yang mengaktifkan lebih dulu. Hanya produk Rupiah.';
+        const lg=await db.from('mining_auto_buy_log').select('product_name,result,created_at').eq('member_id',currentUser.id).order('created_at',{ascending:false}).limit(5);
+        logEl.replaceChildren();
+        for(const it of lg.data||[]){const [t,c]=AB_RES[it.result]||[it.result,''],row=mk('div','ab-item'),l=mk('div');l.append(mk('b','',it.product_name||'Produk'),mk('br'),mk('small','',stampID(it.created_at)));row.append(l,mk('span',c,t));logEl.append(row)}
+      }
+      async function setAutoBuy(active){
+        const msg=document.getElementById('autobuy-msg'),max=Number(document.getElementById('autobuy-max').value),btns=[document.getElementById('autobuy-toggle'),document.getElementById('autobuy-save')];
+        if(active&&!(Number.isFinite(max)&&max>0)){say(msg,'Isi harga maksimal lebih dulu.');return}
+        btns.forEach(b=>b.disabled=true);
+        const {error}=await db.rpc('set_my_auto_buy',{p_active:active,p_max_price:max>0?Math.round(max):abState.max});
+        btns.forEach(b=>b.disabled=false);
+        if(error){say(msg,error.code==='P0001'?error.message:'Belum tersimpan. Pastikan setup-auto-beli.sql sudah dijalankan di Supabase.');return}
+        say(msg,active?'Auto Beli aktif.':'Auto Beli dimatikan.',true);await loadAutoBuy();
+      }
+      document.getElementById('autobuy-toggle').addEventListener('click',()=>setAutoBuy(!abState.active));
+      document.getElementById('autobuy-save').addEventListener('click',()=>setAutoBuy(true));
+      setInterval(()=>{if(!document.hidden&&db&&currentUser&&currentProfile&&!document.getElementById('katalog-produk').classList.contains('tab-off')){loadAutoBuy();loadOrders()}},20000);
       async function loadCatalog(){
-        loadOrders();loadCatalogValue();loadLeaderboard();
+        loadOrders();loadCatalogValue();loadLeaderboard();loadAutoBuy();
         const list=document.getElementById('catalog-list'),message=document.getElementById('catalog-message');
         const catQ=c=>db.from('mining_catalog_products').select(c).order('updated_at',{ascending:false});let catRes=await catQ('id,name,description,price,currency,stock,image_url,is_active,created_at,updated_at,product_type');catalogHasType=!catRes.error;if(catRes.error)catRes=await catQ('id,name,description,price,currency,stock,image_url,is_active,created_at,updated_at');const {data,error}=catRes;document.getElementById('catalog-type').closest('.entry-field').hidden=!catalogHasType;
         if(error){catalogProducts=[];list.replaceChildren();say(message,'Katalog belum bisa dimuat. Admin perlu menjalankan file setup katalog di Supabase.');return}
